@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import icmsIcon from './assets/icms.svg'
-import pumpDrawing from './assets/pump.svg'
+import pumpDrawing from './assets/icms-cover-pump.webp'
 import documentationPdf from '../output/pdf/ICMS_dokument_techniczny_A4.pdf?url'
 import schematicPdf from '../output/pdf/ICMS_schemat_techniczny_A3.pdf?url'
 import { Simulator } from './Simulator'
@@ -24,8 +23,8 @@ const documents = {
 } as const
 
 const projectSections = [
-  { id: 'dokumentacja', label: documents.dokumentacja.label },
   { id: 'schemat', label: documents.schemat.label },
+  { id: 'dokumentacja', label: documents.dokumentacja.label },
   { id: 'symulacja', label: 'Symulator' },
 ] as const
 
@@ -46,23 +45,31 @@ function projectHref(page: ProjectPage) {
 function Landing() {
   return (
     <main className="shell project-landing">
-      <div className="project-intro">
-        <p className="project-overline">Projekt inżynierski · diagnostyka maszyn</p>
-        <h1>Industrial Condition<br />Monitoring System</h1>
-        <p className="project-lead">Projekt systemu monitorowania kondycji maszyn z wykorzystaniem Balluff BAV002N.</p>
-        <p className="project-summary">ICMS pokazuje, jak połączyć pomiary z czujników IO-Link z danymi sterowników, aby rozpoznać odchylenia i przedstawić technikowi podstawę alarmu. Symulator pozwala zmieniać zużycie podzespołów i obserwować reakcję układu na syntetycznych pomiarach.</p>
-        <p className="project-author">Autor projektu <strong>szymanskicode</strong></p>
-        <a className="project-action" href={projectHref('dokumentacja')}>Przeglądaj projekt</a>
+      <div className="project-cover">
+        <div className="project-intro">
+          <h1>Industrial Condition<br />Monitoring System</h1>
+          <p className="project-lead">Monitoring kondycji maszyn z Balluff BAV002N.</p>
+          <p className="project-author"><span className="sr-only">Autor projektu </span>Piotr Szymański</p>
+          <a className="project-action" href={projectHref(projectSections[0].id)}>
+            Przeglądaj projekt <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <figure className="project-figure">
+          <div className="project-drawing">
+            <div className="project-pump-art">
+              <img src={pumpDrawing} width="1718" height="915"
+                alt="Poglądowy rysunek pompy odśrodkowej. Błękitne punkty wskazują czujniki na silniku, sprzęgle, korpusie pompy i króćcu tłocznym." />
+              <span className="project-sensor-position" data-point="motor" aria-hidden="true" />
+              <span className="project-sensor-position" data-point="coupling" aria-hidden="true" />
+              <span className="project-sensor-position" data-point="pump" aria-hidden="true" />
+              <span className="project-sensor-position" data-point="discharge" aria-hidden="true" />
+            </div>
+          </div>
+        </figure>
       </div>
-      <figure className="project-figure">
-        <div className="project-drawing"><img src={pumpDrawing} alt="Poglądowy schemat pompy odśrodkowej z silnikiem i przewodami procesowymi" /></div>
-        <figcaption>Pompa odśrodkowa · schemat poglądowy</figcaption>
-        <ul className="project-metrics" aria-label="Zakres projektu">
-          <li><strong>3</strong><span>maszyny</span></li>
-          <li><strong>11</strong><span>czujników</span></li>
-          <li><strong>2</strong><span>ścieżki danych</span></li>
-        </ul>
-      </figure>
+      <nav className="project-cover-links" aria-label="Sekcje projektu">
+        {projectSections.map(({ id, label }) => <a key={id} href={projectHref(id)}>{label}</a>)}
+      </nav>
     </main>
   )
 }
@@ -90,7 +97,7 @@ function DocumentView({ page }: { page: keyof typeof documents }) {
         </div>
       </div>
       {nativePreview ? (
-        <iframe className="project-pdf" title={`Podgląd PDF: ${document.title}`} src={document.url} />
+        <iframe className="project-pdf" title={`Podgląd PDF: ${document.title}`} src={`${document.url}#zoom=85&navpanes=0`} />
       ) : (
         <div className="project-pdf-pages" aria-label={`Podgląd PDF: ${document.title}`}>
           {Object.keys(pdfPreviews).filter((path) => path.startsWith(`./assets/pdf-preview/${page}-`)).sort().map((path, index) => (
@@ -142,10 +149,9 @@ export function App() {
         event.preventDefault()
         document.getElementById('main')?.focus()
       }}>Przejdź do pulpitu</a>}
-      <header className="project-header">
+      <header className="project-header" data-cover={page === 'start' || undefined}>
         <div className="shell project-header-inner">
           <a href={projectHref('start')} className="project-brand" aria-label="ICMS — strona główna">
-            <img src={icmsIcon} alt="" width="34" height="34" />
             <strong>ICMS</strong>
           </a>
           {page !== 'start' && (

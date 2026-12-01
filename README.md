@@ -65,5 +65,5 @@ Zmiany sprawdzamy na localhost, a push na `main` aktualizuje demonstrator na Ver
 
 ## Strona projektu
 
-Strona startowa prowadzi do zakładek **Dokumentacja**, **Schemat** i **Symulator**. Podgląd i pobieranie korzystają z zatwierdzonych plików w `output/pdf`. Na telefonach podgląd pokazuje render każdej strony. Po zmianie PDF-ów odśwież rendery poleceniem `python scripts/render-pdf-previews.py` (Poppler i Pillow).
+Strona startowa prowadzi do zakładek **Schemat**, **Dokumentacja** i **Symulator**. Przycisk „Przeglądaj projekt” otwiera schemat. Ilustracja pompy na okładce w `src/assets/icms-cover-pump.webp` powstała za pomocą OpenAI ImageGen na podstawie zaakceptowanej makiety. Ma charakter poglądowy. Podgląd i pobieranie korzystają z zatwierdzonych plików w `output/pdf`. Na telefonach podgląd pokazuje render każdej strony. Po zmianie PDF-ów odśwież rendery poleceniem `python scripts/render-pdf-previews.py` (Poppler i Pillow).
 

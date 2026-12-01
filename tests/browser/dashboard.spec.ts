@@ -41,6 +41,18 @@ test('all three machines reach baseline, keep collecting in the background and e
     await expect(tile).toContainText('Kondycja 100/100')
     await expect(tile).toContainText('Stan Pracuje')
     await tile.click()
+    const wiring = page.getByRole('region', { name: 'Schemat połączeń' })
+    const inputs = wiring.getByRole('list', { name: 'Przypisanie czujników do portów IO-Link' })
+    const wiredSensors = telemetrySources.filter(({ machineId, port }) => machineId === id && port)
+    for (const sensor of wiredSensors) {
+      await expect(inputs.getByRole('listitem').filter({ hasText: sensor.placement }))
+        .toContainText(`P${sensor.port?.number}`)
+    }
+    await expect(inputs.getByText('Wolny port · rezerwa')).toHaveCount(id === 'M01' ? 1 : 0)
+    const uplink = wiring.getByRole('list', { name: 'Wspólna trasa do serwera' })
+    await expect(uplink.getByRole('listitem')).toHaveCount(4)
+    await expect(uplink.getByRole('listitem').nth(2)).toContainText(`Wejście · port ${Number(id.slice(1))}`)
+    await expect(uplink).toContainText('Helix 401')
     const expectedMetrics = telemetrySources.filter(({ machineId }) => machineId === id)
       .flatMap(({ metrics }) => metrics.map((metric) => metricLabels[metric]))
     await expect(channels.locator('.measurement-heading h4')).toHaveText(expectedMetrics)
@@ -586,6 +598,9 @@ for (const width of [1920, 1440, 1280, 360]) {
     await page.evaluate(() => window.scrollTo(0, 0))
     await expect(page.getByRole('heading', { name: 'Monitoring maszyn' })).toBeInViewport()
     await page.screenshot({ path: testInfo.outputPath(`dashboard-${width}.png`) })
+    if (width === 1440 || width === 360) {
+      await page.getByRole('region', { name: 'Schemat połączeń' }).screenshot({ path: testInfo.outputPath(`polaczenia-${width}.png`) })
+    }
     if (width === 360) {
       await page.getByRole('heading', { name: 'Pulpit technika' }).evaluate((heading) => heading.scrollIntoView())
       await page.screenshot({ path: testInfo.outputPath('technician-360.png') })

@@ -112,11 +112,98 @@ button[aria-pressed="true"] { border-color: var(--accent); background: #132d40; 
   font-size: .72rem;
   font-weight: 700;
 }
-.sensor-list { display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; margin: .55rem 0; list-style: none; }
-.sensor-list li { padding: .25rem .4rem; border: 1px solid var(--border); border-radius: .3rem; font-size: .8rem; }
 figcaption { margin-top: .5rem; }
-.signal-path { display: flex; flex-wrap: wrap; gap: .5rem; margin: .85rem 0 0; padding: 0; list-style: none; }
-.signal-path li { padding: .28rem .6rem; border: 1px solid var(--border); border-radius: .3rem; font-size: .8rem; }
+.cell-wiring {
+  display: grid;
+  gap: .7rem;
+  margin-block-start: 1rem;
+  padding-block-start: .8rem;
+  border-block-start: 1px solid #3c526d;
+  container-type: inline-size;
+}
+.cell-wiring-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .65rem; }
+.cell-wiring-heading h3 { font-size: 1rem; }
+.cell-wiring-heading > span { color: var(--muted); font-size: .78rem; }
+.wiring-group {
+  display: grid;
+  gap: .45rem;
+  padding: clamp(.5rem, 1.4vw, .75rem);
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  background: #101927;
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+.wiring-connections, .wiring-uplink { list-style: none; padding: 0; margin: 0; }
+.wiring-connection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3.5rem, .45fr) minmax(2rem, auto);
+  align-items: center;
+  gap: .35rem;
+  padding-block: .3rem;
+  border-block-start: 1px solid var(--border);
+}
+.wiring-device { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .4rem; min-width: 0; }
+.wiring-device > span, .wiring-reserve, .wiring-uplink span { color: var(--muted); }
+.wiring-reserve { grid-column: span 2; }
+.wiring-edge {
+  position: relative;
+  padding-block-end: .38rem;
+  color: #8bd6fa;
+  font-size: .7rem;
+  text-align: center;
+}
+.wiring-edge[data-protocol="opc"] { color: #b7b6f3; }
+.wiring-edge::before {
+  content: "";
+  position: absolute;
+  inset: auto .2rem .16rem 0;
+  border-block-end: 1px solid currentColor;
+}
+.wiring-edge::after {
+  content: "";
+  position: absolute;
+  inset: auto .1rem 0 auto;
+  inline-size: .35rem;
+  block-size: .35rem;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+.wiring-uplink {
+  display: grid;
+  justify-items: stretch;
+  gap: .9rem;
+  padding-block-start: .65rem;
+  border-block-start: 1px solid var(--border);
+}
+.wiring-uplink li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .2rem;
+  padding: .3rem;
+  border: 1px solid var(--border);
+  border-radius: .3rem;
+  text-align: center;
+}
+.wiring-uplink li:not(:last-child)::after {
+  content: "↓" / "";
+  position: absolute;
+  inset: 100% auto auto 50%;
+  transform: translateX(-50%);
+  line-height: .9rem;
+  color: #8bd6fa;
+}
+@container (min-width: 34rem) {
+  .wiring-uplink { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.15rem; }
+  .wiring-uplink li:not(:last-child)::after {
+    content: "→" / "";
+    inset: 50% auto auto calc(100% + .1rem);
+    transform: translateY(-50%);
+  }
+}
 
 .technician {
   display: grid;

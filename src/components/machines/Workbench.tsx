@@ -4,6 +4,7 @@ import { telemetrySources, type IoLinkPort } from '../../domain/deviceInstances'
 import type { Machine } from '../../store/dashboard'
 import type { DiagnosticSnapshot, FaultChange, SimulationControl } from '../../store/useSimulation'
 import { DeviceHotspot } from '../info/DeviceInformation'
+import { CellWiring } from './CellWiring'
 import { measuredRotationText, SchematicMotion } from './SchematicMotion'
 
 type WorkbenchProps = {
@@ -60,20 +61,7 @@ export function Workbench({
             <span>{machine.name} · schemat poglądowy</span><span>{measuredRotationText(rpm)}</span>
           </figcaption>
         </figure>
-        <ul className="sensor-list" aria-label="Źródła pomiarów">
-          {sources.map(({ sourceId, sourceType, port, placement }) => (
-            <li key={sourceId}>
-              {port ? <strong>P{port.number}</strong> : (
-                <DeviceHotspot identity={{ instanceId: sourceId }} label={`Sterownik ${sourceType} ${machine.id}`}>{sourceType}</DeviceHotspot>
-              )} <span data-info-context>{placement}</span>
-            </li>
-          ))}
-        </ul>
-        <ol className="signal-path" aria-label="Koncepcyjna ścieżka pomiarów">
-          <li><DeviceHotspot identity={{ modelId: 'IO-Link' }} label="IO-Link">Czujniki IO-Link</DeviceHotspot></li>
-          <li><DeviceHotspot identity={{ instanceId: `${machine.id}:cmtk` }} label={`Balluff BAV002N ${machine.id}`}>Balluff BAV002N</DeviceHotspot></li>
-          <li><DeviceHotspot identity={{ instanceId: 'OT:server' }} label="Serwer diagnostyczny">Serwer diagnostyczny</DeviceHotspot></li>
-        </ol>
+        <CellWiring machineId={machine.id} />
       </section>
       <section className="panel" aria-labelledby="faults-title">
         <div className="panel-header">
