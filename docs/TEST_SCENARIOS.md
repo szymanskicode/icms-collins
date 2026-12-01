@@ -1,0 +1,9 @@
+# Acceptance tests
+1 Baseline all three healthy; independent state and history; selecting machine does not change others.
+2 Each fault slider and binary fault produces plausible affected measurements; simultaneous faults bounded; reset cools gradually, does not repair network or erase events.
+3 Diagnostics test with crafted telemetry independent of physics; no import of fault controls into rules. Single high vibration -> anomaly; vibration+temp -> bearing hypothesis; pump low flow/high pressure -> restriction; cavitation evidence -> conditional hypothesis; compressor high duty with normal pressure -> leak/demand hypothesis. No inference solely from slider.
+4 Dwell/hysteresis: threshold short spike does not activate; sustained activation; recovery delay; missing sample interrupts continuity and does not clear active alarm. Trend requires enough comparable good points.
+5 Partial loss: M02 MQTT down retains PLC alarm; one sensor disconnected leaves other sensors; NAT down affects only cell; core failure all; data stale/missing, never zero or NORMAL because absent. Restored connection receives new samples; out-of-order old data ignored.
+6 Info mode independent, visible highlights, hover/focus/pin/link/Escape/touch; network mode off hides controls and resets transport fault, physical state preserved. All 4 combinations. All product links known or flagged.
+7 Gauge bands correct for high/low/two-sided thresholds; missing no needle, no fabricated RPM alarm; numeric/needle align; full channels available; 1920/1440/1280/mobile; reduced motion; keyboard accessible; no console errors.
+8 MQTT explorer per broker/port and actual delivered sample; no fake real connection. Repair scenarios with correct configuration restore delivery only. Tests deterministic fake clock. Build and lint/typecheck pass. No deployed OT connections.

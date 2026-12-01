@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290">
+  <title>Sprężarka śrubowa — schemat poglądowy</title>
+  <desc>Widok silnika, stopnia śrubowego, wylotu powietrza i obiegu oleju z chłodnicą.</desc>
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#30445c"/><stop offset="1" stop-color="#152235"/>
+    </linearGradient>
+  </defs>
+  <g fill="#182739" stroke="#718aa9" stroke-width="2" stroke-linejoin="round">
+    <path d="M92 233h451v22H92zM112 77h376v156H112zM112 77l42-37h378l-44 37M488 77l44-37v173l-44 20" fill="url(#metal)"/>
+    <path d="M135 101h230v108H135z" fill="#101b29"/>
+    <path d="M155 129h50v46h-50zM205 140h19v23h-19zM224 121h128v64H224z"/>
+    <path d="M235 146q10-20 20 0t20 0 20 0 20 0 20 0m-100 14q10 20 20 0t20 0 20 0 20 0 20 0" fill="none"/>
+    <path d="M386 103h77v43h-77zM398 115h50v17h-50zM388 168h73m-73 12h73m-73 12h73m-73 12h73M502 108l16-10m-16 21l16-10m-16 21l16-10m-16 21l16-10"/>
+  </g>
+  <g fill="none" stroke="#4aa5bb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".8">
+    <path d="M345 118V90H499v19h24m-144-15 6-4-6-4"/>
+    <path d="M321 186v26H435v-9M329 186v18h96v-7m-52 10 5 5-5 5"/>
+  </g>
+  <g fill="#152235" stroke="#81a0bd" stroke-width="1.5">
+    <circle cx="424" cy="184" r="16"/>
+    <circle cx="424" cy="184" r="3"/>
+    <path d="M423 181q-7-8-1-11 5 0 4 11m1 4q8-7 11-1 0 5-11 4m-4-1q7 8 1 11-5 0-4-11m1-4q-8 7-11 1 0-5 11-4"/>
+  </g>
+  <path d="M110 268h414" fill="none" stroke="#415873" stroke-width="2"/>
+</svg>

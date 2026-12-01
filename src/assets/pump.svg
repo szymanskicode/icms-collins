@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290">
+  <title>Pompa odśrodkowa — schemat poglądowy</title>
+  <desc>Widok zespołu silnika, sprzęgła, wirnika i przewodów procesowych.</desc>
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#293e54"/><stop offset="1" stop-color="#132033"/>
+    </linearGradient>
+  </defs>
+  <g fill="#182739" stroke="#718aa9" stroke-width="2" stroke-linejoin="round">
+    <path d="M66 238h511v19H66zM134 212h136v26H134zM379 211h121v27H379z"/>
+    <path d="M217 144h198v39H217zM494 157h67v28h-67zM552 148h17v46h-17z"/>
+    <path d="M130 108h132q40 0 40 56t-40 56H130z" fill="url(#metal)"/>
+    <ellipse cx="130" cy="164" rx="34" ry="56"/>
+    <ellipse cx="130" cy="164" rx="20" ry="39" fill="#101b29"/>
+    <path d="M177 109V87h65v21M168 126h96m-91 15h97m-94 15h99m-99 15h99m-102 15h97m-102 15h96" fill="none"/>
+    <path d="M410 114V69h39v47h33l23 32v45l-25 24h-78l-28-25v-51z" fill="url(#metal)"/>
+    <path d="M402 58h55v14h-55z"/>
+    <circle cx="441" cy="165" r="36" fill="#101b29"/>
+    <circle cx="441" cy="165" r="7"/>
+    <path d="M441 158q4-17 18-16m-11 24q16 4 15 18m-23-12q-4 18-18 17m12-25q-16-3-15-18" fill="none"/>
+    <path d="M323 135h38v58h-38zM330 144v40m8-40v40m8-40v40m8-40v40" />
+  </g>
+  <g fill="none" stroke="#4aa5bb" stroke-width="2" opacity=".8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M421 56V36H486M438 56V50H486M486 31V55M509 165H551m-42 12h42"/>
+    <path d="m465 40 6 3.5-6 3.5m58 121 6 3-6 3"/>
+  </g>
+  <g fill="#88a8c7">
+    <circle cx="414" cy="135" r="2.2"/><circle cx="469" cy="135" r="2.2"/>
+    <circle cx="413" cy="194" r="2.2"/><circle cx="470" cy="194" r="2.2"/>
+    <circle cx="154" cy="237" r="2"/><circle cx="250" cy="237" r="2"/>
+    <circle cx="395" cy="237" r="2"/><circle cx="484" cy="237" r="2"/>
+  </g>
+  <path d="M86 268h471" fill="none" stroke="#415873" stroke-width="2"/>
+</svg>

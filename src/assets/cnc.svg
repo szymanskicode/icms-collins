@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290">
+  <title>Obrabiarka CNC — schemat poglądowy</title>
+  <desc>Widok wrzeciona, stołu i obiegu chłodziwa procesowego.</desc>
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#31465f"/><stop offset="1" stop-color="#172638"/>
+    </linearGradient>
+  </defs>
+  <g fill="#182739" stroke="#718aa9" stroke-width="2" stroke-linejoin="round">
+    <path d="M92 235h444v21H92zM111 62h369v173H111z" fill="url(#metal)"/>
+    <path d="M111 62l32-26h322l15 26M480 62l41-19v192h-41"/>
+    <path d="M142 84h253v132H142zM415 90h45v57h-45z"/>
+    <path d="M164 95h208v111H164z" fill="#101b29"/>
+    <path d="M231 96h74v36h-74zM248 132h40v25h-40zM260 157h16v16h-16zM203 191h132v13H203z"/>
+    <path d="M183 192h170m-132-8h94m-54-12l-13 12h42l-14-12M321 123v45m110-60h13m-13 12h13m-13 12h13" fill="none"/>
+  </g>
+  <g fill="none" stroke="#4aa5bb" stroke-width="2" opacity=".78" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M346 115V144H319l-19 13M300 157l-13 12m14-8-8 9"/>
+    <path d="M194 218H350v18H194zM345 221v5h-35m-87-32v24"/>
+    <circle cx="429" cy="163" r="6"/>
+  </g>
+  <g fill="none" stroke="#718aa9" stroke-width="1.5" opacity=".8">
+    <path d="M251 105h33m-33 9h33m-45 19h58m-51 8h43m-70 57h103M476 218h-76M494 85l15-7m-15 17 15-7m-15 17 15-7"/>
+  </g>
+  <path d="M123 268h390" fill="none" stroke="#415873" stroke-width="2"/>
+</svg>
