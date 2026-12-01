@@ -3,7 +3,8 @@
   font: 1rem/1.5 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   color: #eef4fc;
-  background: #0b111c;
+  --page-background: #0b111c;
+  background: var(--page-background);
   --panel: #151f2e;
   --border: #263345;
   --muted: #a7b6cb;
@@ -43,15 +44,13 @@ button[aria-pressed="true"] { border-color: var(--accent); background: #132d40; 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .shell { width: min(100% - clamp(1.5rem, 5vw, 6rem), 110rem); margin-inline: auto; }
-.topbar { background: #101927; border-bottom: 1px solid var(--border); }
-.topbar-inner, .brand, .toolbar, .panel-header {
+.simulator-heading, .toolbar, .panel-header {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: .75rem;
 }
-.topbar-inner { justify-content: space-between; padding-block: .9rem; }
-.brand strong { font-size: 1.25rem; letter-spacing: .075em; }
+.simulator-heading { justify-content: space-between; }
 .badge, .machine-id {
   border: 1px solid #33536b;
   border-radius: .3rem;
@@ -265,6 +264,24 @@ summary { cursor: pointer; color: #c9e8fe; }
 
 .network-panel, .network-topology, .network-tool { display: grid; gap: .75rem; min-width: 0; }
 .network-panel > .panel-header { margin: 0; }
+.network-modal {
+  width: min(94vw, 88rem);
+  max-width: 88rem;
+  max-height: 92dvh;
+  padding: clamp(.8rem, 2vw, 1.4rem);
+  overflow: auto;
+  color: #eef4fc;
+  background: var(--panel);
+  border: 1px solid #435671;
+  border-radius: 0;
+}
+.network-modal::backdrop { background: rgb(2 7 14 / 78%); backdrop-filter: blur(2px); }
+.network-modal-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: .85rem; }
+.network-modal-heading > div { display: grid; gap: .2rem; }
+.network-modal-note { margin-bottom: .9rem; padding: .6rem .75rem; color: #d3e1f3; background: #101927; border-inline-start: 2px solid var(--accent); font-size: .84rem; }
+.network-modal .network-topology { min-width: 0; }
+.network-modal .network-core { grid-template-columns: minmax(0, 1fr); }
+.network-modal .network-cell-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .network-tool { border-top: 1px solid var(--border); padding-top: .9rem; }
 .network-core, .network-cell, .network-route, .network-service-result, .mqtt-receipt {
   display: grid;
@@ -283,11 +300,15 @@ summary { cursor: pointer; color: #c9e8fe; }
 .network-cell { align-content: start; }
 .network-cell h4 { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 .network-cell-lan { display: grid; gap: .2rem; }
+.network-sensors, .network-detail { display: grid; justify-items: start; gap: .35rem; min-width: 0; }
+.network-sensors .network-port-list { width: 100%; }
+.network-detail { padding-top: .55rem; border-top: 1px solid var(--border); }
+.network-detail h5 { margin: .25rem 0 0; font-size: .82rem; }
 .network-route { padding: .5rem; border-inline-start: 2px solid #536a84; background: #0c1522; }
 .network-route[data-protocol="MQTT"] { border-inline-start-color: #38bdf8; }
 .network-route[data-protocol="OPC UA"] { border-inline-start-color: #a7a5ed; }
 .network-route-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .2rem .4rem; flex-wrap: wrap; }
-.network-state { font-size: .78rem; font-weight: 650; color: #8de8b1; }
+.network-state { font-size: .78rem; font-weight: 650; }
 [data-path-state="blocked"] .network-state, .network-state[data-path-state="blocked"], .network-port-list [data-disconnected="true"] { color: #ffb6b6; }
 [data-path-state="impaired"] .network-state, .network-state[data-path-state="impaired"] { color: #fcd78c; }
 .network-route .network-reason { color: #f6cdd0; }
@@ -331,6 +352,8 @@ summary { cursor: pointer; color: #c9e8fe; }
 @media (max-width: 44rem) {
   .machine-overview { grid-template-columns: minmax(0, 1fr); gap: .55rem; }
   .fault-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .network-modal { width: calc(100vw - 1rem); max-height: 96dvh; padding: .75rem; }
+  .network-modal-heading { align-items: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -351,15 +374,19 @@ summary { cursor: pointer; color: #c9e8fe; }
   background: #142c41;
   color: #cbecff;
   font: inherit;
+  font-weight: 400;
   text-align: start;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.device-hotspot[data-bom="true"] { font-weight: 700; }
+.device-hotspot.machine-id { min-height: 1.65rem; font-size: .75rem; }
 .device-hotspot:hover, .device-hotspot[aria-expanded="true"] { border-color: var(--accent); background: #1d415a; }
 .device-hotspot.schematic-machine { display: block; padding: 0; background: #1525373b; border-radius: .4rem; }
-.device-hotspot.schematic-point { min-inline-size: 1.75rem; font-size: .72rem; font-weight: 700; text-align: center; }
+.device-hotspot.schematic-point { min-inline-size: 1.75rem; font-size: .72rem; text-align: center; }
 .device-hotspot.schematic-point[data-highlight="true"] { outline: 1px solid var(--accent); outline-offset: 2px; }
 .device-popover {
+  --compatibility-conditional-text: #ffda9d;
   position: fixed;
   z-index: 20;
   inset: auto;
@@ -383,10 +410,11 @@ summary { cursor: pointer; color: #c9e8fe; }
 .device-card-header .muted { font-size: .75rem; }
 .device-card-close { min-height: 2rem; min-width: 2rem; padding: 0 .35rem; font-size: 1.1rem; }
 .device-placement, .device-description { color: var(--muted); font-size: .82rem; margin-block: .22rem .45rem; }
-.device-popover .status-tag[data-compatibility="K3"] { border-color: #8c693d; color: #ffda9d; }
+.device-popover .status-tag[data-compatibility="K3"] { border-color: #8c693d; color: var(--compatibility-conditional-text); }
 .device-facts { display: grid; gap: .35rem; margin-block: .55rem; }
 .device-facts > div { border-top: 1px solid var(--border); padding-top: .35rem; }
 .device-facts dt { font-weight: 650; color: #cbdced; font-size: .8rem; }
+.device-facts .device-confirmation, .device-confirmation dt { color: var(--compatibility-conditional-text); }
 .device-facts dd, .device-references { font-size: .81rem; }
 .device-facts ul, .device-references { padding-left: 1rem; margin: .2rem 0 0; }
 .device-facts li small, .device-references li small { display: block; font-size: .73rem; }

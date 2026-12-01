@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { DeviceCard } from './DeviceCard'
-import { deviceDetails, type DeviceIdentity } from './deviceDetails'
+import { compatibilityFinding } from '../../domain/deviceModels'
+import { deviceDetails, resolveDeviceInstance, type DeviceIdentity } from './deviceDetails'
 
 interface Target {
   id: string
@@ -141,6 +142,7 @@ export function DeviceInformation({ enabled, children }: { enabled: boolean; chi
   }, [active, enabled, close])
 
   const details = enabled && active ? deviceDetails(active.identity) : null
+  const portalTarget = active?.anchor.closest('dialog') ?? document.body
   return (
     <Context.Provider value={{
       enabled,
@@ -169,7 +171,7 @@ export function DeviceInformation({ enabled, children }: { enabled: boolean; chi
           onBlur={() => scheduleClose(active.id)}>
           <DeviceCard details={details} pinned={active.pinned} close={() => close(true)} closeButton={closeButton} />
         </aside>,
-        document.body,
+        portalTarget,
       )}
     </Context.Provider>
   )
@@ -192,8 +194,11 @@ export function DeviceHotspot({ identity, label, children, className, style, dec
     return <span className={className} style={style} aria-hidden={decorative || undefined} data-highlight={highlighted}>{children}</span>
   }
   const expanded = context.openId === id
+  const modelId = identity.modelId ?? resolveDeviceInstance(identity)?.modelId
+  // The hardware audit lists the models and generic entries in the project BOM.
+  const inBom = modelId !== undefined && compatibilityFinding(modelId) !== undefined
   return (
-    <button type="button" className={`device-hotspot ${className ?? ''}`} style={style} data-highlight={highlighted}
+    <button type="button" className={`device-hotspot ${className ?? ''}`} style={style} data-highlight={highlighted} data-bom={inBom}
       aria-label={`Informacje o urządzeniu: ${label}`} aria-haspopup="dialog" aria-expanded={expanded}
       aria-controls={expanded ? popoverId : undefined}
       onPointerEnter={(event) => {

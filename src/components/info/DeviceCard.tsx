@@ -1,7 +1,8 @@
 import type { Ref } from 'react'
-import { compatibilityLabels } from '../../domain/deviceModels'
+import { compatibilityFinding, compatibilityLabels } from '../../domain/deviceModels'
+import { compatibilityChecks } from './compatibilityDetails'
 import type { TechnicalReference } from '../../domain/references'
-import { deviceCategoryLabels, documentationUrl, type DeviceDetails } from './deviceDetails'
+import { deviceCategoryLabels, type DeviceDetails } from './deviceDetails'
 
 const referenceStatuses: Record<TechnicalReference['verificationStatus'], string> = {
   unverified: 'Źródło niezweryfikowane', verified: 'Źródło zweryfikowane', unavailable: 'Źródło niedostępne',
@@ -11,7 +12,8 @@ export function DeviceCard({ details, pinned, close, closeButton }: {
   details: DeviceDetails; pinned: boolean; close: () => void; closeButton: Ref<HTMLButtonElement>;
 }) {
   const { model, instance, references } = details
-  const documentation = [...new Set([model.documentation, ...model.specifications.map((spec) => spec.documentation)])]
+  const audit = compatibilityFinding(model.id)
+  const pending = compatibilityChecks(model)
   return (
     <>
       <header className="device-card-header">
@@ -27,29 +29,26 @@ export function DeviceCard({ details, pinned, close, closeButton }: {
         {model.compatibilityStatus} · {compatibilityLabels[model.compatibilityStatus]}
       </span>
       <dl className="device-facts">
+        {pending.length > 0 && <div className="device-confirmation"><dt>Do potwierdzenia</dt><dd>
+          <ul>{pending.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+        </dd></div>}
+        {audit && <div><dt>Ustalenia audytu</dt><dd>{audit.evidence}</dd></div>}
         <div><dt>Rola w systemie</dt><dd>{model.systemRole}</dd></div>
         <div><dt>Powód doboru</dt><dd>{model.selectionReason}</dd></div>
-        <div>
+        {!audit && model.specifications.length > 0 && <div>
           <dt>Parametry w dokumentacji projektu</dt>
-          <dd>{model.specifications.length ? (
+          <dd>
             <ul>{model.specifications.map((spec) => (
               <li key={spec.description}>
                 {spec.description}
                 <small className="muted">{spec.status === 'design-assumption' ? 'Założenie projektowe' : 'Parametry niezweryfikowane'}</small>
               </li>
             ))}</ul>
-          ) : 'Szczegóły w dokumentacji projektu.'}</dd>
-        </div>
-        {model.assumptionIds.length > 0 && <div>
-          <dt>Powiązane założenia</dt>
-          <dd><a href={documentationUrl('docs/PROJECT_ASSUMPTIONS.md')} target="_blank" rel="noopener noreferrer">{model.assumptionIds.join(', ')}</a></dd>
+          </dd>
         </div>}
       </dl>
-      <h4>Odnośniki</h4>
+      {references.length > 0 && <><h4>Źródła techniczne</h4>
       <ul className="device-references">
-        {documentation.map((path) => (
-          <li key={path}><a href={documentationUrl(path)} target="_blank" rel="noopener noreferrer">{path.split('/').at(-1)}</a></li>
-        ))}
         {references.map((reference) => (
           <li key={reference.id}>
             {reference.verificationStatus === 'unavailable' ? reference.id : (
@@ -60,8 +59,7 @@ export function DeviceCard({ details, pinned, close, closeButton }: {
             <small className="muted">{referenceStatuses[reference.verificationStatus]}</small>
           </li>
         ))}
-        {references.length > 0 && <li><a href={documentationUrl('docs/TECHNICAL_REFERENCES.md')} target="_blank" rel="noopener noreferrer">Rejestr źródeł technicznych</a></li>}
-      </ul>
+      </ul></>}
     </>
   )
 }

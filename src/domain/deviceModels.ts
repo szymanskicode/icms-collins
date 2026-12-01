@@ -2,8 +2,15 @@ import { schematics } from '../assets/schematics'
 import type { AssumptionId } from './assumptions'
 import { machineConfigurations } from './machines'
 import { technicalReferences, type ReferenceId } from './references'
+import compatibilityAudit from './compatibilityAudit.json'
 
 export type CompatibilityStatus = 'K0' | 'K1' | 'K2' | 'K3' | 'K4'
+type AuditEntry = { status: CompatibilityStatus; evidence: string; remaining: string; refs: readonly ReferenceId[] }
+const auditByModel = compatibilityAudit as Readonly<Partial<Record<string, AuditEntry>>>
+
+export function compatibilityFinding(modelId: string) {
+  return auditByModel[modelId]
+}
 export const compatibilityLabels: Record<CompatibilityStatus, string> = {
   K0: 'Zgodność nieustalona',
   K1: 'Wsparcie udokumentowane przez producenta',
@@ -168,14 +175,14 @@ const modelDefinitions = {
     'Punkt odniesienia dla istniejącego napędu o nieustalonym modelu.', ['A008', 'A009', 'A021'],
     [], 'Warunkowe bezpośrednie połączenie. Wersja i dostępne zmienne wymagają potwierdzenia.',
   ),
-  'diagnostic-server': concept('Serwer diagnostyczny', 'computer', 'Serwer centralny', 'Normalizuje, analizuje i archiwizuje pomiary.',
-    'Wspólny punkt przetwarzania dla trzech cel.', hardwareDoc, {
+  'diagnostic-server': { ...concept('Helix 401 (HX401)', 'computer', 'Serwer diagnostyczny', 'Normalizuje, analizuje i archiwizuje pomiary.',
+    'Bezwentylatorowy komputer przemysłowy z Ethernetem dla wspólnej diagnostyki trzech cel.', hardwareDoc, {
       compatibilityStatus: 'K3', assumptionIds: ['A025', 'A026'],
       specifications: [{
-        description: 'Wstępnie x86-64, 4 rdzenie, 16 GB RAM, 512 GB SSD.',
+        description: 'Wybrany wariant: Intel Core i3-1220PE (x86-64, 8 rdzeni), 16 GB DDR5 i SSD M.2 512 GB. Dobór zasilacza, próba obciążenia i retencja do potwierdzenia.',
         status: 'design-assumption', documentation: hardwareDoc, referenceIds: [],
       }],
-    }),
+    }), manufacturer: 'OnLogic' },
   'service-laptop': concept('Laptop serwisowy', 'computer', 'Stanowisko serwisowe', 'Dostęp serwisowy zależny od miejsca podłączenia.',
     'Przewidziany do kontroli połączeń w koncepcji OT.', networkDoc, { assumptionIds: ['A008', 'A019'] }),
   cnc: concept('Obrabiarka CNC', 'machine', 'Maszyna referencyjna M01', 'Przykład monitorowania wrzeciona i chłodziwa.',
@@ -253,5 +260,12 @@ const modelDefinitions = {
 export type DeviceModelId = keyof typeof modelDefinitions
 
 export const deviceModels = Object.fromEntries(
-  Object.entries(modelDefinitions).map(([id, model]) => [id, { id, ...model }]),
+  Object.entries(modelDefinitions).map(([id, model]) => {
+    const audit = compatibilityFinding(id)
+    if (!audit) return [id, { id, ...model }]
+    return [id, {
+      id, ...model, compatibilityStatus: audit.status,
+      referenceIds: [...new Set([...audit.refs, ...model.referenceIds])],
+    }]
+  }),
 ) as { readonly [Id in DeviceModelId]: DeviceModel & { id: Id } }

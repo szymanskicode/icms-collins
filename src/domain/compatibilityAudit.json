@@ -1,0 +1,146 @@
+{
+  "BAV002N": {
+    "status": "K1",
+    "evidence": "Balluff wymienia BAV002N w zestawie SET01YP. CMTK 1.6 dokumentuje odbiór IO-Link i broker MQTT z TLS na TCP 8883.",
+    "remaining": "Potwierdzić rewizję, ustawienie zasilania, firmware i dostępność urządzenia.",
+    "refs": [
+      "REF-E03-01",
+      "REF-E05-01"
+    ]
+  },
+  "BCM0001": {
+    "status": "K1",
+    "evidence": "Kreator CMTK 1.6 wprost obsługuje BCM0001.",
+    "remaining": "Potwierdzić rewizję, montaż i udostępniane pola RMS oraz temperatury.",
+    "refs": [
+      "REF-E03-01",
+      "REF-E05-05"
+    ]
+  },
+  "BSP00PN": {
+    "status": "K2",
+    "evidence": "Zakres 0–10 bar obejmuje punkt pracy 4 bar i progi M02. Interfejs IO-Link 1.1, zasilanie 18–30 V DC.",
+    "remaining": "Sprawdzić medium, przyłącze G 1/4, IODD i mapowanie ciśnienia w CMTK.",
+    "refs": [
+      "REF-E02-02"
+    ]
+  },
+  "BSP00PP": {
+    "status": "K2",
+    "evidence": "Zakres 0–20 bar obejmuje punkt pracy 8 bar i progi M03. Interfejs IO-Link 1.1, zasilanie 18–30 V DC.",
+    "remaining": "Sprawdzić warunki na wylocie, przyłącze G 1/4, IODD i mapowanie ciśnienia w CMTK.",
+    "refs": [
+      "REF-E02-03"
+    ]
+  },
+  "SM6000": {
+    "status": "K3",
+    "evidence": "Zakres ifm 0,1–25 l/min obejmuje 12 l/min. Czujnik udostępnia przepływ i temperaturę przez IO-Link.",
+    "remaining": "Ustalić przewodność i skład chłodziwa, przyłącze oraz sprawdzić IODD i pola procesowe.",
+    "refs": [
+      "REF-E02-04"
+    ]
+  },
+  "SM9000": {
+    "status": "K3",
+    "evidence": "Zakres ifm 5–300 l/min obejmuje 120 l/min. Czujnik ma IO-Link i przyłącze G 2.",
+    "remaining": "Potwierdzić przewodność medium, dopasowanie przyłącza i mapowanie przepływu oraz temperatury.",
+    "refs": [
+      "REF-E02-05"
+    ]
+  },
+  "TA2447": {
+    "status": "K3",
+    "evidence": "Zakres ifm −50…150°C obejmuje 85°C. Czujnik obsługuje IO-Link.",
+    "remaining": "Potwierdzić zgodność materiałową z olejem, głębokość zanurzenia i odczyt temperatury z właściwego IODD.",
+    "refs": [
+      "REF-E02-06"
+    ]
+  },
+  "BCC03RM": {
+    "status": "K1",
+    "evidence": "Balluff wymienia przewód M12–M8 w zestawie SET01YP z BAV002N i BCM0001. K1 dotyczy tej pary.",
+    "remaining": "Dla BSP i ifm porównać pinout obu końców z dokumentacją konkretnego modelu. Potwierdzić trasę i długość przewodu.",
+    "refs": [
+      "REF-E03-01"
+    ]
+  },
+  "BAE0111": {
+    "status": "K1",
+    "evidence": "Balluff wymienia BAE0111 razem z BAV002N w zestawie SET01YP. K1 dotyczy doboru tej pary.",
+    "remaining": "Ustalić nastawę napięcia dla rewizji BAV oraz sprawdzić bilans prądowy i rozruch celi.",
+    "refs": [
+      "REF-E03-01"
+    ]
+  },
+  "HDR-60-24": {
+    "status": "K2",
+    "evidence": "24 V DC / 2,5 A. Przy 24 V dokumentacja podaje łącznie 0,386 A dla lokalnego EDS-405A i NAT-102 oraz 0,30 A dla centralnego EDS-408A w wariancie miedzianym.",
+    "remaining": "Sprawdzić równoczesny rozruch, temperaturę montażu i zabezpieczenia DC.",
+    "refs": [
+      "REF-E03-04",
+      "REF-E04-03"
+    ]
+  },
+  "EDS-405A": {
+    "status": "K2",
+    "evidence": "Pięć portów miedzianych 10/100 Mb/s i zasilanie 24 V DC spełniają założenia lokalnej celi.",
+    "remaining": "Potwierdzić wariant miedziany, firmware i konfigurację portów.",
+    "refs": [
+      "REF-E04-01"
+    ]
+  },
+  "NAT-102": {
+    "status": "K1",
+    "evidence": "Moxa dokumentuje przekierowanie portów z WAN do LAN, przewidziane dla obu ścieżek danych ICMS.",
+    "remaining": "Sprawdzić ruch powrotny, certyfikaty i endpoint OPC UA dla docelowych reguł.",
+    "refs": [
+      "REF-E04-03",
+      "REF-E04-04"
+    ]
+  },
+  "EDS-408A": {
+    "status": "K2",
+    "evidence": "Osiem portów miedzianych 10/100 Mb/s mieści pięć planowanych przyłączy. Producent podaje zasilanie 24 V DC.",
+    "remaining": "Potwierdzić wariant miedziany, firmware oraz ustawienia portów.",
+    "refs": [
+      "REF-E04-02"
+    ]
+  },
+  "Ethernet Cat5e/6": {
+    "status": "K3",
+    "evidence": "Projekt określa kategorię i trasy stałych połączeń Ethernet.",
+    "remaining": "Dobrać kabel do tras, zakłóceń, ekranowania oraz długości.",
+    "refs": []
+  },
+  "diagnostic-server": {
+    "status": "K3",
+    "evidence": "HX401 daje wariant x86-64 z ośmioma rdzeniami; zaplanowano 16 GB DDR5 i SSD M.2 512 GB.",
+    "remaining": "Potwierdzić wariant SSD i zasilacza, obciążenie, retencję oraz integrację oprogramowania.",
+    "refs": []
+  },
+  "CNC-existing": {
+    "status": "K0",
+    "evidence": "Projekt przewiduje odczyt z istniejącego sterownika CNC.",
+    "remaining": "Ustalić model i firmware, dostępny interfejs, licencję i listę zmiennych.",
+    "refs": []
+  },
+  "S7-1200 1214C": {
+    "status": "K3",
+    "evidence": "Siemens dokumentuje serwer OPC UA od firmware V4.4, domyślny TCP 4840 i licencję S7-1200 basic dla referencyjnego CPU 1214C.",
+    "remaining": "Potwierdzić faktyczne CPU i firmware, licencję OPC UA oraz udostępnione zmienne i uprawnienia.",
+    "refs": []
+  },
+  "G120 CU240E-2 PN": {
+    "status": "K3",
+    "evidence": "Bezpośredni odczyt napędu jest opcjonalny.",
+    "remaining": "Potwierdzić jednostkę sterującą, firmware, dostępne dane i sposób odczytu przez PLC lub bezpośrednio.",
+    "refs": []
+  },
+  "service-laptop": {
+    "status": "K0",
+    "evidence": "Projekt określa rolę stanowiska serwisowego.",
+    "remaining": "Dobrać komputer z Ethernetem i zatwierdzone narzędzia oraz ustalić uprawnienia i miejsce podłączenia.",
+    "refs": []
+  }
+}

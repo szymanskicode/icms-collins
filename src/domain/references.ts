@@ -13,7 +13,7 @@ const referenceCandidates = {
   'REF-E03-01': ['https://www.balluff.com/en-gb/products/SET01YP', 'original kit'],
   'REF-E03-02': ['https://www.balluff.com/en-de/products/BAE0111', 'PSU'],
   'REF-E03-03': ['https://www.balluff.com/en-gb/products/BCC03RM', 'IO-Link cable/pinout'],
-  'REF-E03-04': ['https://www.meanwell.com/', 'HDR-60-24 datasheet to locate'],
+  'REF-E03-04': ['https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF', 'HDR-60-24: 24 V DC, 2.5 A, 60 W'],
   'REF-E03-05': ['https://ioddfinder.io-link.com/', 'exact XML IODDs to locate'],
   'REF-E03-06': ['https://media.ifm.com/dam/eed070dd-95ac-4200-9134-1b54ee968181/Original/ifm-SM6000-20161103-IODD11-en.pdf', 'SM6000 interface description, not XML'],
   'REF-E03-07': ['https://media.ifm.com/dam/445d1771-59cd-4f3d-bb17-70b5a53eb675/Original/ifm-000187-20230612-IODD11-en.pdf', 'SM9000 interface description'],
@@ -62,8 +62,14 @@ export interface TechnicalReference {
   verifiedOn: string | null
 }
 
+const auditedReferences = new Set([
+  'REF-E02-02', 'REF-E02-03', 'REF-E03-01', 'REF-E03-04',
+  'REF-E04-01', 'REF-E04-02', 'REF-E04-03', 'REF-E04-04', 'REF-E05-01', 'REF-E05-05',
+])
+
 export const technicalReferences = Object.fromEntries(
-  Object.entries(referenceCandidates).map(([id, [url, intendedEvidence]]) => [
-    id, { url, intendedEvidence, verificationStatus: 'unverified', verifiedOn: null },
-  ]),
+  Object.entries(referenceCandidates).map(([id, [url, intendedEvidence]]) => {
+    const verified = auditedReferences.has(id)
+    return [id, { url, intendedEvidence, verificationStatus: verified ? 'verified' : 'unverified', verifiedOn: verified ? '2026-12-01' : null }]
+  }),
 ) as Readonly<Record<ReferenceId, TechnicalReference>>

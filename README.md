@@ -5,7 +5,7 @@ Recruitment concept: design a machine diagnostics system based on Balluff BAV002
 
 Use Node.js 22.13+ (22.x) or 24.x with npm. Run `npm ci` and `npm run dev` for the local browser app. Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` for verification.
 
-- `src/components` contains the dashboard views. `src/store/dashboard.ts` holds presentation state. The pump is selected on first load, following the M02-first roadmap. Network and Information modes start off and toggle independently.
+- `src/components` contains the dashboard views. `src/store/dashboard.ts` holds presentation state. The pump is selected on first load, following the M02-first roadmap. Device information is always enabled. “Pokaż topologię sieci” opens a topology-only modal; the application UI does not inject network faults or use them to change telemetry.
 - `src/domain`, `src/simulation`, `src/communication` and `src/diagnostics` reserve the domain, physical model, delivery and diagnostic boundaries. The diagnostic engine will use delivered normalized measurements. The dashboard currently displays explicit missing states.
 - `src/assets` contains original schematic SVG placeholders drawn for phase 7A. They depict the three machine categories and have no manufacturer imagery or precise geometry.
 - Compatibility and source verification and full dashboard interactions remain in the later phases listed in the implementation plan.
@@ -15,8 +15,8 @@ Use Node.js 22.13+ (22.x) or 24.x with npm. Run `npm ci` and `npm run dev` for t
 - `src/domain/telemetry.ts` definiuje kontrakt dostarczonego pomiaru, jakość, typy źródeł i aliasy kanałów. `src/domain/machines.ts` opisuje trzy maszyny, ich syntetyczne wartości bazowe, usterki oraz planowane kanały CNC/PLC.
 - `src/domain/deviceModels.ts` i `src/domain/deviceInstances.ts` przechowują modele, instalacje referencyjne i rejestr logicznych źródeł pomiarów. Każdy czujnik ma własny identyfikator źródła i przypisanie do lokalnego mastera. Wspólna infrastruktura OT ma identyfikatory z prefiksem `OT:` oraz `machineId: null`.
 - BOM obejmuje 14 przewodów Ethernet i jeden serwisowy. Przypisano 13 stałych odcinków wynikających z opisu topologii. Czternasta pozycja pozostaje rezerwą bez przypisanej trasy, a przewód serwisowy ma zmienne miejsce podłączenia. Bezpośrednie źródła referencyjnych napędów M02 i M03 są opcjonalne i oczekują na potwierdzenie kanałów.
-- Modele mają status K3 (zgodność warunkowa) lub K0 (zgodność nieustalona). Urządzenia oczekują na grafiki z potwierdzonym pochodzeniem. Trzy maszyny korzystają ze schematów poglądowych z etapu 7A.
-- `src/domain/references.ts` zachowuje wszystkie wpisy z [rejestru technicznego](docs/TECHNICAL_REFERENCES.md) jako niezweryfikowane. Otwarte kwestie obejmują wersje BAV i BCM, zasilanie i rozruch, IODD i mapowanie procesowe, dobór czujników do medium i montażu, modele i licencje CNC/PLC/napędów, routing NAT/PAT i certyfikaty. Szczegóły zawierają [audyt zgodności](docs/HARDWARE_COMPATIBILITY.md) i [rejestr założeń](docs/PROJECT_ASSUMPTIONS.md).
+- Karty urządzeń pokazują zakres ustaleń K0–K4 oraz konkretne kwestie do potwierdzenia. Wyniki i źródła zawiera [audyt zgodności](docs/HARDWARE_COMPATIBILITY.md). Trzy maszyny korzystają ze schematów poglądowych.
+- `src/domain/references.ts` przechowuje źródła z [rejestru technicznego](docs/TECHNICAL_REFERENCES.md), w tym datę sprawdzenia źródeł użytych w audycie.
 
 ## Etap 7C — symulacja
 
@@ -42,17 +42,17 @@ Wskaźniki SVG pokazują skalę, jednostkę, nominalny punkt demonstracyjny, je�
 
 Wskazówka i liczba płynnie zmieniają się przez 350 ms między kolejnymi poprawnymi odczytami. Wskaźnik przyjmuje nową wartość od razu po przerwie, przy ograniczonym ruchu i poza widokiem. Miniwykresy i wykres szczegółowy obejmują ostatnie 60 s. Próbki niepoprawne i przerwy dłuższe niż 1,5 s rozdzielają odcinki wykresu. Dla drgań RMS miniwykres porównuje dostępne osie z tym samym czasem próbki.
 
-## Etap 7G — diagnostyka sieci
+## Diagnostyka sieci — topologia
 
-Przycisk „Diagnostyka sieci” otwiera model topologii i narzędzia serwisowe. Wybór celi w sekcji awarii steruje zakresem awarii i napraw. Eksplorator MQTT ma własny wybór brokera i portu. Naprawa przywraca dostarczanie przy kolejnym poprawnym kroku, a wyłączenie trybu przywraca wszystkie drożne ścieżki. Ustawienia usterek fizycznych oraz odebrane odczyty i alarmy pozostają w tej samej sesji.
+Przycisk „Pokaż topologię sieci” otwiera modal z poglądową topologią trzech cel i osobnymi ścieżkami MQTT oraz OPC UA. W aplikacji nie ma kontrolek awarii, napraw ani serwisowych testów sieci; ten widok nie wpływa na telemetrię symulatora. Nie są wykonywane rzeczywiste połączenia OT.
 
-Zachowanie ścieżek i założenia są opisane w [architekturze sieci](docs/NETWORK_ARCHITECTURE.md) i [kontrakcie danych](docs/DATA_ARCHITECTURE.md). Wszystkie kontrole operują wyłącznie na lokalnym modelu demonstracyjnym.
+Zachowanie ścieżek i założenia są opisane w [architekturze sieci](docs/NETWORK_ARCHITECTURE.md) i [kontrakcie danych](docs/DATA_ARCHITECTURE.md). 
 
-## Etap 7H — tryb informacyjny
+## Informacje o urządzeniach
 
-Przycisk „Tryb informacyjny” udostępnia karty urządzeń widocznych na schemacie i w aktualnie otwartej topologii. Najazd i fokus otwierają podgląd. Kliknięcie, dotknięcie lub naciśnięcie Enter przypina kartę. Escape, przycisk zamknięcia lub kliknięcie poza kartą kończą podgląd. Po przypięciu klawiaturą fokus przechodzi do karty. Wyłączenie trybu lub ukrycie panelu zawierającego wybrane urządzenie zamyka jego kartę.
+Karty urządzeń są dostępne stale dla urządzeń widocznych na schemacie maszyny oraz w otwartej topologii. Najazd i fokus otwierają podgląd. Kliknięcie, dotknięcie lub naciśnięcie Enter przypina kartę. Escape, przycisk zamknięcia lub kliknięcie poza kartą kończą podgląd. Po przypięciu klawiaturą fokus przechodzi do karty. 
 
-Zawartość pochodzi z katalogu urządzeń i rejestru źródeł. Dokumentacja projektu jest dołączona do kompilacji jako pliki Markdown. Karty zachowują statusy zgodności i źródeł, a parametry referencyjnych maszyn są oznaczone jako założenia projektowe. Wyświetlanie kart jest niezależne od zegara, usterek i transportu telemetrii.
+Zawartość pochodzi z katalogu urządzeń i rejestru źródeł. Dokumentacja projektu jest dołączona do kompilacji jako pliki Markdown. Karty zachowują statusy zgodności i źródeł, a parametry referencyjnych maszyn są oznaczone jako założenia projektowe. Wyświetlanie kart jest niezależne od zegara i usterek symulacji.
 
 ## Etap 7I — odbiór demonstratora
 
@@ -61,3 +61,9 @@ Wyniki ośmiu scenariuszy, dowody z testów, zrzuty i granice weryfikacji są w 
 ## Etap 7J — przygotowanie publikacji
 
 Zmiany sprawdzamy na localhost, a push na `main` aktualizuje demonstrator na Vercel po udanej kompilacji. Pierwsze połączenie z GitHubem i ustawienia projektu opisuje [instrukcja wdrożenia na Vercel](docs/DEPLOYMENT_VERCEL.md).
+
+
+## Strona projektu
+
+Strona startowa prowadzi do zakładek **Dokumentacja**, **Schemat** i **Symulator**. Podgląd i pobieranie korzystają z zatwierdzonych plików w `output/pdf`. Na telefonach podgląd pokazuje render każdej strony. Po zmianie PDF-ów odśwież rendery poleceniem `python scripts/render-pdf-previews.py` (Poppler i Pillow).
+

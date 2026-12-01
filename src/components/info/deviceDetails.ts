@@ -21,8 +21,12 @@ export const deviceCategoryLabels: Record<DeviceModel['category'], string> = {
   protocol: 'Protokół', software: 'Oprogramowanie',
 }
 
+export function resolveDeviceInstance(identity: DeviceIdentity) {
+  return identity.instanceId ? deviceInstances.find(({ id }) => id === identity.instanceId) : undefined
+}
+
 export function deviceDetails(identity: DeviceIdentity) {
-  const instance = identity.instanceId ? deviceInstances.find(({ id }) => id === identity.instanceId) : undefined
+  const instance = resolveDeviceInstance(identity)
   const modelId = instance?.modelId ?? identity.modelId
   if (!modelId) return null
   const model = deviceModels[modelId]

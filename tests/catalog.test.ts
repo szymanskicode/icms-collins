@@ -4,6 +4,7 @@ import { deviceInstances, ioLinkSensors, telemetrySources } from '../src/domain/
 import { deviceModels } from '../src/domain/deviceModels'
 import { machineConfigurations } from '../src/domain/machines'
 import { technicalReferences } from '../src/domain/references'
+import compatibilityAudit from '../src/domain/compatibilityAudit.json'
 
 describe('Reference inventory', () => {
   it('contains exactly 11 IO-Link sensors and one BCC03RM per sensor', () => {
@@ -70,20 +71,24 @@ describe('Reference inventory', () => {
 })
 
 describe('Evidence register', () => {
-  it('preserves every handoff ID and URL without claiming new verification', () => {
+  it('keeps reference IDs, links and audited source statuses in sync with the register', () => {
     const document = readFileSync(new URL('../docs/TECHNICAL_REFERENCES.md', import.meta.url), 'utf8')
     const rows = [...document.matchAll(/^\| (REF-E\d{2}-\d{2}) \| (https:\/\/[^ ]+) \| (.+) \|\r?$/gm)]
     expect(rows.length).toBeGreaterThan(0)
+    const auditSummary = document.split('\n').find((line) => line.startsWith('1 grudnia 2026 r. sprawdzono')) ?? ''
     expect(technicalReferences).toEqual(Object.fromEntries(
       rows.map(([, id, url, intendedEvidence]) => [
-        id, { url, intendedEvidence, verificationStatus: 'unverified', verifiedOn: null },
+        id, { url, intendedEvidence, verificationStatus: auditSummary.includes(id!) ? 'verified' : 'unverified',
+          verifiedOn: auditSummary.includes(id!) ? '2026-12-01' : null },
       ]),
     ))
   })
 
   it('keeps undocumented hardware compatibility conditional or unknown', () => {
     for (const model of Object.values(deviceModels)) {
-      expect(['K0', 'K3'], model.id).toContain(model.compatibilityStatus)
+      const finding = Object.entries(compatibilityAudit).find(([id]) => id === model.id)?.[1]
+      if (finding) expect(model.compatibilityStatus).toBe(finding.status)
+      else expect(['K0', 'K3'], model.id).toContain(model.compatibilityStatus)
       for (const id of model.referenceIds) {
         expect(technicalReferences[id], model.id).toBeDefined()
       }

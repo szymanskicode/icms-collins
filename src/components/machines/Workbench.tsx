@@ -1,16 +1,12 @@
 import { schematics } from '../../assets/schematics'
 import { telemetrySources, type IoLinkPort } from '../../domain/deviceInstances'
 import type { Machine } from '../../store/dashboard'
-import type { DiagnosticSnapshot, FaultChange, NetworkChange, NetworkSnapshot, SimulationControl } from '../../store/useSimulation'
-import { NetworkPanel } from '../network/NetworkPanel'
+import type { DiagnosticSnapshot, FaultChange, SimulationControl } from '../../store/useSimulation'
 import { DeviceHotspot } from '../info/DeviceInformation'
 import { measuredRotationText, SchematicMotion } from './SchematicMotion'
 
 type WorkbenchProps = {
   machine: Machine
-  network: NetworkSnapshot
-  onNetworkChange: (change: NetworkChange) => void
-  information: boolean
   controls: readonly SimulationControl[]
   onFaultChange: FaultChange
   onResetMachine: () => void
@@ -29,7 +25,7 @@ const markers: Record<Machine['id'], Partial<Record<IoLinkPort, readonly [number
 }
 
 export function Workbench({
-  machine, network, onNetworkChange, information, controls, onFaultChange, onResetMachine, elapsedSeconds, evidenceSources, onClearEvidence, result, running,
+  machine, controls, onFaultChange, onResetMachine, elapsedSeconds, evidenceSources, onClearEvidence, result, running,
 }: WorkbenchProps) {
   const sources = telemetrySources.filter(({ machineId, metrics }) => machineId === machine.id && metrics.length > 0)
   const hasEvidence = sources.some(({ sourceId }) => evidenceSources.includes(sourceId))
@@ -69,7 +65,7 @@ export function Workbench({
           <h2 id="schematic-title">Wizualizacja układu</h2>
           <span className="machine-id">{machine.id}</span>
         </div>
-        {information && <p className="device-hint">Wskaż urządzenie lub ustaw na nim fokus. Kliknij, aby przypiąć kartę.</p>}
+        <p className="device-hint">Wskaż urządzenie lub ustaw na nim fokus. Kliknij, aby przypiąć kartę.</p>
         <figure>
           <div className="schematic">
             <div className="schematic-frame">
@@ -96,7 +92,7 @@ export function Workbench({
           {sources.map(({ sourceId, sourceType, port, placement }) => (
             <li key={sourceId} data-highlight={evidenceSources.includes(sourceId)}>
               {port ? <strong>P{port.number}</strong> : (
-                <DeviceHotspot identity={{ instanceId: sourceId }} label={`Sterownik ${sourceType} ${machine.id}`}><strong>{sourceType}</strong></DeviceHotspot>
+                <DeviceHotspot identity={{ instanceId: sourceId }} label={`Sterownik ${sourceType} ${machine.id}`}>{sourceType}</DeviceHotspot>
               )} <span data-info-context>{placement}</span>
               {evidenceSources.includes(sourceId) && <span> · dowód</span>}
             </li>
@@ -109,7 +105,6 @@ export function Workbench({
           <li><DeviceHotspot identity={{ instanceId: 'OT:server' }} label="Serwer diagnostyczny">Serwer diagnostyczny</DeviceHotspot></li>
         </ol>
       </section>
-      {network.state.enabled && <NetworkPanel initialCell={machine.id} snapshot={network} onChange={onNetworkChange} />}
     </div>
   )
 }

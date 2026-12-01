@@ -16,7 +16,7 @@ URLs below were cited or identified in prior conversation. They were not indepen
 | REF-E03-01 | https://www.balluff.com/en-gb/products/SET01YP | original kit |
 | REF-E03-02 | https://www.balluff.com/en-de/products/BAE0111 | PSU |
 | REF-E03-03 | https://www.balluff.com/en-gb/products/BCC03RM | IO-Link cable/pinout |
-| REF-E03-04 | https://www.meanwell.com/ | HDR-60-24 datasheet to locate |
+| REF-E03-04 | https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF | HDR-60-24: 24 V DC, 2.5 A, 60 W |
 | REF-E03-05 | https://ioddfinder.io-link.com/ | exact XML IODDs to locate |
 | REF-E03-06 | https://media.ifm.com/dam/eed070dd-95ac-4200-9134-1b54ee968181/Original/ifm-SM6000-20161103-IODD11-en.pdf | SM6000 interface description, not XML |
 | REF-E03-07 | https://media.ifm.com/dam/445d1771-59cd-4f3d-bb17-70b5a53eb675/Original/ifm-000187-20230612-IODD11-en.pdf | SM9000 interface description |
@@ -57,4 +57,4 @@ URLs below were cited or identified in prior conversation. They were not indepen
 
 ISO summaries only, no full standards reviewed. Do not claim thresholds from norms. Missing exact references: MOXA installation sheets and inrush, HDR-60-24 actual datasheet/revision, BAE derating sheet, full Balluff BSP/BCM datasheets, IODD XML, Siemens CPU/drive manual/licensing, exact firmware. Resolve before final report or mark unavailable. E01–E04 IDs newly assigned for handoff, not historical citations. Add verification columns and evidence passages as sources are reopened.
 
-W etapie 7B katalog aplikacji zachowuje wszystkie 51 identyfikatorów i adresów z tej tabeli. Każdy wpis ma status `unverified` i pustą datę weryfikacji. Test porównuje zawartość rejestru aplikacji z tabelą.
+1 grudnia 2026 r. sprawdzono dokumentacyjnie REF-E02-02, REF-E02-03, REF-E03-01, REF-E03-04, REF-E04-01, REF-E04-02, REF-E04-03, REF-E04-04, REF-E05-01 i REF-E05-05. Status dotyczy ustaleń opisanych w [audycie zgodności](HARDWARE_COMPATIBILITY.md). Pozostałe wpisy zachowują status niezweryfikowany w rejestrze. Dodatkowe karty ifm i instrukcję instalacji Moxa przytoczono bezpośrednio w audycie.

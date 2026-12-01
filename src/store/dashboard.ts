@@ -10,23 +10,18 @@ export type Machine = (typeof machines)[number]
 
 type DashboardState = {
   machineId: Machine['id']
-  network: boolean
-  information: boolean
 }
 
 type DashboardAction =
   | { type: 'select'; machineId: Machine['id'] }
-  | { type: 'toggle'; mode: 'network' | 'information' }
 
 export const initialDashboard: DashboardState = {
   machineId: 'M02',
-  network: false,
-  information: false,
 }
 
 export function dashboardReducer(state: DashboardState, action: DashboardAction): DashboardState {
   if (action.type === 'select') {
     return { ...state, machineId: action.machineId }
   }
-  return { ...state, [action.mode]: !state[action.mode] }
+  return state
 }

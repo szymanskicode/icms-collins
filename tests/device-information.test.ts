@@ -1,18 +1,31 @@
 import { describe, expect, it } from 'vitest'
 import { deviceDetails, documentationUrl } from '../src/components/info/deviceDetails'
+import { compatibilityChecks } from '../src/components/info/compatibilityDetails'
 import { deviceModels } from '../src/domain/deviceModels'
 import { technicalReferences } from '../src/domain/references'
 
 describe('Device-card provenance', () => {
+  it('provides actionable confirmation text for every K3 model', () => {
+    for (const model of Object.values(deviceModels).filter(({ compatibilityStatus }) => compatibilityStatus === 'K3')) {
+      const checks = compatibilityChecks(model)
+      expect(checks.length, model.id).toBeGreaterThan(0)
+      for (const check of checks) {
+        expect(check.trim().length, model.id).toBeGreaterThan(0)
+        expect(check, model.id).not.toMatch(/\.md\b/)
+      }
+    }
+    expect(compatibilityChecks(deviceModels.MQTT).join(' ')).toContain('TCP 8883')
+    expect(compatibilityChecks(deviceModels.InfluxDB).join(' ')).toContain('512 GB')
+  })
   it('resolves a port to its actual instance and preserves the catalogue and register statuses', () => {
     const details = deviceDetails({ instanceId: 'M02:sensor-p3' })
     expect(details?.model).toBe(deviceModels.BSP00PN)
-    expect(details?.model.compatibilityStatus).toBe('K3')
+    expect(details?.model.compatibilityStatus).toBe('K2')
     expect(details?.instance?.port).toMatchObject({ number: 3, masterId: 'M02:cmtk' })
     expect(details?.references).toContainEqual({
       id: 'REF-E02-02', ...technicalReferences['REF-E02-02'], productPage: true,
     })
-    expect(details?.references.every(({ verificationStatus }) => verificationStatus === 'unverified')).toBe(true)
+    expect(details?.references.find(({ id }) => id === 'REF-E02-02')?.verificationStatus).toBe('verified')
   })
 
   it('uses the project document for a generic device and leaves an unused port without a card', () => {
@@ -36,7 +49,7 @@ describe('Device-card provenance', () => {
       if (!model.productUrl) continue
       const details = deviceDetails({ modelId: model.id })
       expect(details?.references).toContainEqual(expect.objectContaining({
-        url: model.productUrl, productPage: true, verificationStatus: 'unverified',
+        url: model.productUrl, productPage: true,
       }))
     }
   })
