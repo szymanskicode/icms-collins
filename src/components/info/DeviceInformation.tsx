@@ -177,8 +177,8 @@ export function DeviceInformation({ enabled, children }: { enabled: boolean; chi
   )
 }
 
-export function DeviceHotspot({ identity, label, children, className, style, decorative = false, highlighted = false }: {
-  identity: DeviceIdentity; label: string; children: ReactNode; className?: string; style?: CSSProperties; decorative?: boolean; highlighted?: boolean;
+export function DeviceHotspot({ identity, label, children, className, style, decorative = false }: {
+  identity: DeviceIdentity; label: string; children: ReactNode; className?: string; style?: CSSProperties; decorative?: boolean;
 }) {
   const context = useContext(Context)
   const id = useId()
@@ -191,14 +191,14 @@ export function DeviceHotspot({ identity, label, children, className, style, dec
   }, [enabled, id, identityKey, remove])
 
   if (!context?.enabled) {
-    return <span className={className} style={style} aria-hidden={decorative || undefined} data-highlight={highlighted}>{children}</span>
+    return <span className={className} style={style} aria-hidden={decorative || undefined}>{children}</span>
   }
   const expanded = context.openId === id
   const modelId = identity.modelId ?? resolveDeviceInstance(identity)?.modelId
   // The hardware audit lists the models and generic entries in the project BOM.
   const inBom = modelId !== undefined && compatibilityFinding(modelId) !== undefined
   return (
-    <button type="button" className={`device-hotspot ${className ?? ''}`} style={style} data-highlight={highlighted} data-bom={inBom}
+    <button type="button" className={`device-hotspot ${className ?? ''}`} style={style} data-bom={inBom}
       aria-label={`Informacje o urządzeniu: ${label}`} aria-haspopup="dialog" aria-expanded={expanded}
       aria-controls={expanded ? popoverId : undefined}
       onPointerEnter={(event) => {

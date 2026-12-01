@@ -68,7 +68,7 @@ describe('Thresholds with continuous evidence', () => {
       expect(engine.evaluate(clock(second), [vib(second, 7.1)]).M02.alarms).toEqual([])
     }
     const result = engine.evaluate(clock(6), [vib(6, 7.1)]).M02
-    expect(findAlarm(result, vibrationAlarm)).toMatchObject({ activatedAt: clock(6), verified: true, acknowledged: false })
+    expect(findAlarm(result, vibrationAlarm)).toMatchObject({ activatedAt: clock(6), verified: true })
     expect(result.severity).toBe('ALARM')
     expect(result.operatingState).toBe('UNKNOWN')
     expect(result.hypotheses).toEqual([])
@@ -89,11 +89,10 @@ describe('Thresholds with continuous evidence', () => {
     expect(engine.evaluate(clock(21), [vib(21, 4)]).M02.alarms).toEqual([])
   })
 
-  it('applies the 6.5 mm/s alarm recovery boundary independently of warning and acknowledgment', () => {
+  it('applies the 6.5 mm/s alarm recovery boundary independently of warning', () => {
     const engine = createDiagnosticEngine()
     for (let second = 0; second <= 5; second++) engine.evaluate(clock(second), [vib(second, 7.1)])
-    expect(engine.acknowledge('M02', vibrationAlarm)).toBe(true)
-    expect(findAlarm(engine.evaluate(clock(6), [vib(6, 6.6)]).M02, vibrationAlarm)?.acknowledged).toBe(true)
+    expect(findAlarm(engine.evaluate(clock(6), [vib(6, 6.6)]).M02, vibrationAlarm)).toBeDefined()
     for (let second = 7; second <= 16; second++) {
       expect(findAlarm(engine.evaluate(clock(second), [vib(second, 6.5)]).M02, vibrationAlarm)).toBeDefined()
     }

@@ -42,10 +42,6 @@ function createRun(startTimeMs: number) {
       }
       return readFrame()
     },
-    acknowledge(machineId: MachineId, alarmId: string) {
-      if (diagnostics.acknowledge(machineId, alarmId)) results = diagnostics.evaluate(now)
-      return readFrame()
-    },
   }
 }
 
@@ -90,7 +86,6 @@ export function useSimulation(machineId: MachineId) {
       run.transport.change(change)
       setFrame(run.readFrame())
     },
-    acknowledge: (alarmId: string) => setFrame(run.acknowledge(machineId, alarmId)),
     toggleRunning: () => setRunning((active) => !active),
     resetMachine() {
       simulation.resetFaults(machineId)

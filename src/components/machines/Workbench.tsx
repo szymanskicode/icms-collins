@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { schematics } from '../../assets/schematics'
 import { telemetrySources, type IoLinkPort } from '../../domain/deviceInstances'
 import type { Machine } from '../../store/dashboard'
@@ -11,8 +12,6 @@ type WorkbenchProps = {
   onFaultChange: FaultChange
   onResetMachine: () => void
   elapsedSeconds: number
-  evidenceSources: readonly string[]
-  onClearEvidence: () => void
   result: DiagnosticSnapshot
   running: boolean
 }
@@ -25,45 +24,19 @@ const markers: Record<Machine['id'], Partial<Record<IoLinkPort, readonly [number
 }
 
 export function Workbench({
-  machine, controls, onFaultChange, onResetMachine, elapsedSeconds, evidenceSources, onClearEvidence, result, running,
+  machine, controls, onFaultChange, onResetMachine, elapsedSeconds, result, running,
 }: WorkbenchProps) {
   const sources = telemetrySources.filter(({ machineId, metrics }) => machineId === machine.id && metrics.length > 0)
-  const hasEvidence = sources.some(({ sourceId }) => evidenceSources.includes(sourceId))
   const speed = result.data.channels.find(({ metricId, sourceId }) => metricId === 'speed'
     && sourceId === `${machine.id}:controller`)?.current?.sample.value
   const rpm = typeof speed === 'number' ? speed : null
 
   return (
-    <div className="stack">
-      <section className="panel" aria-labelledby="faults-title">
-        <div className="panel-header">
-          <h2 id="faults-title">Symulacja usterek</h2>
-          <button type="button" onClick={onResetMachine}>Resetuj usterki maszyny</button>
-        </div>
-        <p className="muted" id="simulation-clock">Czas symulacji {elapsedSeconds} s · Pomiary syntetyczne</p>
-        <div className="fault-controls">
-          {controls.map((control) => control.kind === 'severity' ? (
-            <label className="fault-range" key={control.id}>
-              <span>{control.label}</span>
-              <span aria-hidden="true">{control.value}%</span>
-              <input
-                type="range" min="0" max="100" step="1" value={control.value}
-                aria-valuetext={`${control.value}%`}
-                onChange={(event) => onFaultChange(control.id, event.currentTarget.valueAsNumber)}
-              />
-            </label>
-          ) : (
-            <label className="fault-checkbox" key={control.id}>
-              <input type="checkbox" checked={control.value} onChange={(event) => onFaultChange(control.id, event.currentTarget.checked)} />
-              {control.label}
-            </label>
-          ))}
-        </div>
-      </section>
+    <div className="machine-workbench">
       <section className="panel" aria-labelledby="schematic-title">
         <div className="panel-header">
           <h2 id="schematic-title">Wizualizacja układu</h2>
-          <span className="machine-id">{machine.id}</span>
+          <span className="machine-label">{machine.id}</span>
         </div>
         <p className="device-hint">Wskaż urządzenie lub ustaw na nim fokus. Kliknij, aby przypiąć kartę.</p>
         <figure>
@@ -79,8 +52,7 @@ export function Workbench({
                 if (!position) return null
                 const [left, top] = position
                 return <DeviceHotspot identity={{ instanceId: sourceId }} label={`P${port.number} ${modelId} · ${placement}`}
-                  key={sourceId} className="schematic-point" decorative style={{ left: `${left}%`, top: `${top}%` }}
-                  highlighted={evidenceSources.includes(sourceId)}>P{port.number}</DeviceHotspot>
+                  key={sourceId} className="schematic-point" decorative style={{ left: `${left}%`, top: `${top}%` }}>P{port.number}</DeviceHotspot>
               })}
             </div>
           </div>
@@ -90,20 +62,44 @@ export function Workbench({
         </figure>
         <ul className="sensor-list" aria-label="Źródła pomiarów">
           {sources.map(({ sourceId, sourceType, port, placement }) => (
-            <li key={sourceId} data-highlight={evidenceSources.includes(sourceId)}>
+            <li key={sourceId}>
               {port ? <strong>P{port.number}</strong> : (
                 <DeviceHotspot identity={{ instanceId: sourceId }} label={`Sterownik ${sourceType} ${machine.id}`}>{sourceType}</DeviceHotspot>
               )} <span data-info-context>{placement}</span>
-              {evidenceSources.includes(sourceId) && <span> · dowód</span>}
             </li>
           ))}
         </ul>
-        {hasEvidence && <button type="button" onClick={onClearEvidence}>Usuń wyróżnienie dowodów</button>}
         <ol className="signal-path" aria-label="Koncepcyjna ścieżka pomiarów">
           <li><DeviceHotspot identity={{ modelId: 'IO-Link' }} label="IO-Link">Czujniki IO-Link</DeviceHotspot></li>
           <li><DeviceHotspot identity={{ instanceId: `${machine.id}:cmtk` }} label={`Balluff BAV002N ${machine.id}`}>Balluff BAV002N</DeviceHotspot></li>
           <li><DeviceHotspot identity={{ instanceId: 'OT:server' }} label="Serwer diagnostyczny">Serwer diagnostyczny</DeviceHotspot></li>
         </ol>
+      </section>
+      <section className="panel" aria-labelledby="faults-title">
+        <div className="panel-header">
+          <h2 id="faults-title">Symulacja usterek</h2>
+          <button type="button" onClick={onResetMachine}>Resetuj usterki maszyny</button>
+        </div>
+        <p className="muted" id="simulation-clock">Czas symulacji {elapsedSeconds} s · Pomiary syntetyczne</p>
+        <div className="fault-controls">
+          {controls.map((control) => control.kind === 'severity' ? (
+            <label className="fault-range" key={control.id} data-active={control.value > 0}>
+              <span>{control.label}</span>
+              <input
+                type="range" min="0" max="100" step="1" value={control.value}
+                style={{ '--fault-progress': control.value / 100 } as CSSProperties}
+                aria-valuetext={`${control.value}%`}
+                onChange={(event) => onFaultChange(control.id, event.currentTarget.valueAsNumber)}
+              />
+              <span className="fault-percentage" aria-hidden="true">{control.value}%</span>
+            </label>
+          ) : (
+            <label className="fault-checkbox" key={control.id}>
+              <input type="checkbox" checked={control.value} onChange={(event) => onFaultChange(control.id, event.currentTarget.checked)} />
+              {control.label}
+            </label>
+          ))}
+        </div>
       </section>
     </div>
   )

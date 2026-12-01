@@ -7,12 +7,19 @@ test('the title page opens the project and both document views use the original 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Industrial Condition.*Monitoring System/ })).toBeVisible()
+  const brand = page.getByRole('link', { name: 'ICMS — strona główna' })
+  const homeBrandBounds = (await brand.boundingBox())!
+  expect(homeBrandBounds.x + homeBrandBounds.width / 2).toBeCloseTo(720, 0)
   await page.screenshot({ path: testInfo.outputPath('strona-glowna-1440.png') })
   await page.getByRole('link', { name: 'Przeglądaj projekt' }).click()
   const navigation = page.getByRole('navigation', { name: 'Sekcje projektu' })
   const navBounds = await navigation.boundingBox()
   expect(navBounds).not.toBeNull()
   expect(navBounds!.x + navBounds!.width / 2).toBeCloseTo(720, 0)
+  const projectBrandBounds = (await brand.boundingBox())!
+  const brandGap = navBounds!.x - (projectBrandBounds.x + projectBrandBounds.width)
+  expect(brandGap).toBeGreaterThan(0)
+  expect(brandGap).toBeLessThan(20)
   await expect(navigation.getByRole('link', { name: 'Dokumentacja', exact: true })).toHaveCSS('background-color', 'rgb(11, 17, 28)')
   await page.screenshot({ path: testInfo.outputPath('zakladki-1440.png') })
 

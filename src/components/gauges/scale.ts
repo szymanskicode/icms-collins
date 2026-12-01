@@ -30,7 +30,7 @@ export function needleAngle(value: number, [min, max]: Scale): number {
   return -135 + 270 * Math.max(0, Math.min(1, ratio))
 }
 
-export const gaugeCenter = { x: 64, y: 48 }
+export const gaugeCenter = { x: 64, y: 64 }
 
 export function gaugePoint(angle: number, radius: number) {
   const radians = angle * Math.PI / 180

@@ -15,7 +15,7 @@ export function MachineOverview({ selected, results, onSelect }: MachineOverview
         const { severity, healthIndex, operatingState, data } = results[id]
         return (
           <button className="machine-card" key={id} type="button" aria-pressed={id === selected} onClick={() => onSelect(id)}>
-            <span className="machine-id">{id}</span>
+            <span className="machine-label">{id}</span>
             <strong>{name}</strong>
             <span className="status-tag" data-severity={severity}>{severityLabels[severity]}</span>
             <span className="machine-summary">

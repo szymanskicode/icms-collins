@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef } from 'react'
 import { maxContinuousSampleGapMs } from '../../domain/telemetry'
 import { numberText } from '../telemetryLabels'
-import { arcPath, gaugeCenter, gaugePoint, needleAngle, scaleBands, type Scale, type Threshold } from './scale'
+import { arcPath, bandAt, gaugeCenter, gaugePoint, needleAngle, scaleBands, type Scale, type Threshold } from './scale'
 
 const durationMs = 350
-const ticks = [-135, -67.5, 0, 67.5, 135]
+const readingFormatter = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const bandLabels = { NORMAL: 'Pasmo normalne', WARNING: 'Pasmo ostrzegawcze', ALARM: 'Pasmo alarmowe' }
+const ringRadius = 54
 
 interface InstrumentProps {
   value: number | null
@@ -44,7 +46,7 @@ export function Instrument({ value, sampleAt, unit, scale, thresholds, nominal, 
     const range: Scale = [min, max]
     function draw(reading: number) {
       pointer?.setAttribute('transform', rotation(reading, range))
-      if (number) number.textContent = numberText(reading)
+      if (number) number.textContent = readingFormatter.format(reading)
       drawn.current = reading
     }
 
@@ -99,35 +101,77 @@ export function Instrument({ value, sampleAt, unit, scale, thresholds, nominal, 
   }, [value, sampleAt, min, max])
 
   const nominalAngle = nominal === undefined || nominal < min || nominal > max ? null : needleAngle(nominal, scale)
+  const zone = value === null ? null : bandAt(value, thresholds)
+  const divisions = max >= 1000 ? 5 : 10
+  const ticks = Array.from({ length: divisions * 2 + 1 }, (_, step) => ({
+    value: min + (max - min) * step / (divisions * 2), major: step % 2 === 0,
+  }))
   return (
     <div className="instrument">
-      <svg ref={gauge} viewBox="0 0 128 83" className="gauge-face" aria-hidden="true">
-        <path className="gauge-rail" d={arcPath(-135, 135, 41)} />
-        {scaleBands(scale, thresholds).map(({ start, end, band }) => (
-          <path key={start} className="gauge-segment" data-band={band} data-lower={start} data-upper={end}
-            d={arcPath(needleAngle(start, scale), needleAngle(end, scale), 41)} />
-        ))}
-        {ticks.map((angle) => {
-          const [x1, y1] = gaugePoint(angle, 31)
-          const [x2, y2] = gaugePoint(angle, 35)
-          return <line key={angle} className="gauge-tick" x1={x1} y1={y1} x2={x2} y2={y2} />
-        })}
-        {nominalAngle !== null && <path className="gauge-nominal" d="M61 2H67L64 9Z" transform={`rotate(${nominalAngle} 64 48)`} />}
-        {value !== null && (
-          <g ref={needle} className="gauge-needle" transform={rotation(value, scale)} data-target-angle={needleAngle(value, scale)}>
-            <path d="M61.8 49L64 13L66.2 49Z" />
-            <circle cx="64" cy="48" r="3.8" />
-          </g>
-        )}
-      </svg>
-      {value === null ? <div className="priority-value missing">— <small>{unit}</small></div> : (
-        <div className="priority-value" data-reading={value}>
-          <span ref={digits} className="instrument-number" aria-hidden="true">{numberText(value)}</span>
-          <span className="sr-only">{numberText(value)}</span> <small>{unit}</small>
+      <div className="gauge-dial" data-zone={zone ?? 'MISSING'}>
+        <svg ref={gauge} viewBox="0 0 128 128" className="gauge-face" aria-hidden="true">
+          <circle className="gauge-shell" cx={gaugeCenter.x} cy={gaugeCenter.y} r="61.5" />
+          {scaleBands(scale, thresholds).map(({ start, end, band }) => (
+            <path key={start} className="gauge-segment" data-band={band} data-lower={start} data-upper={end}
+              d={arcPath(needleAngle(start, scale), needleAngle(end, scale), ringRadius)} />
+          ))}
+          {ticks.map(({ value: tick, major }) => {
+            const angle = needleAngle(tick, scale)
+            const [x1, y1] = gaugePoint(angle, major ? 44.5 : 46.5)
+            const [x2, y2] = gaugePoint(angle, 49)
+            const edge = tick === min || tick === max
+            const [x, y] = gaugePoint(angle, edge ? 44 : 39)
+            return (
+              <g key={tick}>
+                <line className={major ? 'gauge-tick gauge-tick-major' : 'gauge-tick'} x1={x1} y1={y1} x2={x2} y2={y2} />
+                {major && <text className="gauge-tick-label" x={x} y={y} data-wide={divisions === 5}>{numberText(tick)}</text>}
+              </g>
+            )
+          })}
+          {nominalAngle !== null && <line className="gauge-nominal" x1="64" y1="1" x2="64" y2="6"
+            transform={`rotate(${nominalAngle} ${gaugeCenter.x} ${gaugeCenter.y})`} />}
+          {value !== null && (
+            <>
+              <g ref={needle} className="gauge-needle" transform={rotation(value, scale)} data-target-angle={needleAngle(value, scale)}>
+                <path d="M62 69L64 14L66 69Z" />
+                <path className="gauge-needle-highlight" d="M64 14L64 64" />
+              </g>
+              <circle className="gauge-hub" cx={gaugeCenter.x} cy={gaugeCenter.y} r="4.8" />
+            </>
+          )}
+        </svg>
+        <div className="priority-value" data-reading={value ?? undefined} data-wide={divisions === 5 || undefined}>
+          {value === null ? <span className="instrument-number">—</span> : <>
+            <span ref={digits} className="instrument-number" aria-hidden="true">{readingFormatter.format(value)}</span>
+            <span className="sr-only">{readingFormatter.format(value)}</span>
+          </>}
+          <small>{unit}</small>
+        </div>
+        {zone && zone !== 'INFO' && <span className="gauge-zone">{bandLabels[zone]}</span>}
+      </div>
+      {(nominal !== undefined || thresholds.length > 0) && (
+        <div className="gauge-summary">
+          {nominal !== undefined && (
+            <div className="gauge-summary-tile gauge-nominal-label">
+              <span>Nominalnie</span>{' '}<strong>{numberText(nominal)} {unit}</strong>
+            </div>
+          )}
+          {thresholds.length > 0 && (
+            <ul className="gauge-thresholds" aria-label="Progi ostrzeżenia i alarmu">
+              {(['warning', 'alarm'] as const).map((level) => (
+                <li className="gauge-summary-tile" data-level={level} key={level}>
+                  <span>{level === 'warning' ? 'Ostrzeżenie' : 'Alarm'}</span>
+                  {thresholds.map((threshold) => (
+                    <strong key={threshold.direction}>{threshold.direction === 'low' ? '≤' : '≥'} {numberText(threshold[level])} {unit}</strong>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       <div className="gauge-range">Skala {numberText(min)}–{numberText(max)} {unit}</div>
-      {nominal !== undefined && <div className="gauge-nominal-label">Nominalnie {numberText(nominal)} {unit}{nominalNote && ` · ${nominalNote}`}</div>}
+      {nominalNote && <div className="gauge-range">Wartość nominalna {nominalNote}</div>}
       {value !== null && (value < min || value > max) && <div className="gauge-range">Odczyt poza skalą</div>}
     </div>
   )

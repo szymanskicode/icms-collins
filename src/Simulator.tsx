@@ -13,7 +13,6 @@ export function Simulator() {
   const machine = machines.find(({ id }) => id === state.machineId) ?? machines[1]
   const simulation = useSimulation(machine.id)
   const result = simulation.results[machine.id]
-  const [evidenceSources, setEvidenceSources] = useState<readonly string[]>([])
   const [networkOpen, setNetworkOpen] = useState(false)
   const networkTrigger = useRef<HTMLButtonElement>(null)
   function closeNetwork() {
@@ -33,18 +32,18 @@ export function Simulator() {
         onToggleRunning={simulation.toggleRunning}
         onResetAll={simulation.resetAll}
       />
-      <MachineOverview selected={machine.id} results={simulation.results} onSelect={(machineId) => dispatch({ type: 'select', machineId })} />
       <div className="dashboard" data-information="true">
         <DeviceInformation enabled>
           <Workbench
             machine={machine}
             controls={simulation.controls} onFaultChange={simulation.setFault}
             onResetMachine={simulation.resetMachine} elapsedSeconds={simulation.elapsedSeconds}
-            evidenceSources={evidenceSources} onClearEvidence={() => setEvidenceSources([])}
             result={result} running={simulation.running}
           />
           <TechnicianDashboard result={result} getHistory={simulation.getHistory}
-            alarmHistory={simulation.alarmHistory} onEvidence={setEvidenceSources} onAcknowledge={simulation.acknowledge} />
+            alarmHistory={simulation.alarmHistory}
+            machinePicker={<MachineOverview selected={machine.id} results={simulation.results}
+              onSelect={(machineId) => dispatch({ type: 'select', machineId })} />} />
           <NetworkPanel open={networkOpen} snapshot={simulation.network} onClose={closeNetwork} restoreFocusRef={networkTrigger} />
         </DeviceInformation>
       </div>

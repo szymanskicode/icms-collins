@@ -2,20 +2,17 @@ import { useState } from 'react'
 import type { MetricId } from '../../domain/telemetry'
 import type { DiagnosticSnapshot } from '../../store/useSimulation'
 import { measurementText, metricLabels, qualityLabels, severityLabels, signalLabel, sourceLabel, timeText, type Reading } from './presentation'
-import { LastGood } from './ChannelBrowser'
+import { LastGood } from './ChannelDetail'
 
 interface DiagnosticMessagesProps {
   result: DiagnosticSnapshot
   history: DiagnosticSnapshot['alarms']
-  onEvidence: (sources: readonly string[]) => void
-  onAcknowledge: (alarmId: string) => void
 }
 
-function Evidence({ evidence, onEvidence }: { evidence: readonly Reading[]; onEvidence: DiagnosticMessagesProps['onEvidence'] }) {
+function Evidence({ evidence }: { evidence: readonly Reading[] }) {
   return (
     <details className="message-evidence">
       <summary>Dowody ({evidence.length})</summary>
-      <button type="button" onClick={() => onEvidence([...new Set(evidence.map(({ sample }) => sample.sourceId))])}>Wyróżnij źródła na schemacie</button>
       <ul>
         {evidence.map(({ sample, key, at }) => {
           const timestamp = sample.sourceTimestamp ?? sample.receivedTimestamp
@@ -31,14 +28,14 @@ function Evidence({ evidence, onEvidence }: { evidence: readonly Reading[]; onEv
   )
 }
 
-export function DiagnosticMessages({ result, history, onEvidence, onAcknowledge }: DiagnosticMessagesProps) {
+export function DiagnosticMessages({ result, history }: DiagnosticMessagesProps) {
   const [expanded, setExpanded] = useState(false)
   const total = result.alarms.length + result.hypotheses.length + result.dataEvents.length
 
   return (
-    <section className="panel diagnostic-messages" aria-labelledby="messages-title">
+    <section className="technician-section diagnostic-messages" aria-labelledby="messages-title">
       <div className="panel-header">
-        <h3 id="messages-title">Komunikaty <span className="message-count">{total}</span></h3>
+        <h3 id="messages-title">Komunikaty ({total})</h3>
         <button type="button" className="message-toggle" aria-expanded={expanded} aria-controls="message-content"
           onClick={() => setExpanded(!expanded)}>{expanded ? 'Zwiń komunikaty' : 'Pokaż komunikaty'}</button>
       </div>
@@ -55,10 +52,7 @@ export function DiagnosticMessages({ result, history, onEvidence, onAcknowledge 
               <p className="muted">Aktywacja <time dateTime={date}>{timeText(date)}</time></p>
               <p>Uprawniony technik: sprawdzić wskazany punkt pomiarowy i warunki pracy.</p>
               {!alarm.verified && <p className="muted">Dowody pochodzą z ostatniej potwierdzonej oceny.</p>}
-              <Evidence evidence={alarm.evidence} onEvidence={onEvidence} />
-              <button type="button" disabled={alarm.acknowledged} onClick={() => onAcknowledge(alarm.id)}>
-                {alarm.acknowledged ? 'Odczytano' : 'Oznacz jako odczytany'}
-              </button>
+              <Evidence evidence={alarm.evidence} />
             </article>
           )
         })}
@@ -69,7 +63,7 @@ export function DiagnosticMessages({ result, history, onEvidence, onAcknowledge 
               <div className="message-heading"><h4>{hypothesis.title}</h4><span className="status-tag">{hypothesis.id} · hipoteza</span></div>
               <p className="muted"><time dateTime={new Date(at).toISOString()}>{timeText(at)}</time></p>
               <p>{hypothesis.recommendation}</p>
-              <Evidence evidence={hypothesis.evidence} onEvidence={onEvidence} />
+              <Evidence evidence={hypothesis.evidence} />
             </article>
           )
         })}

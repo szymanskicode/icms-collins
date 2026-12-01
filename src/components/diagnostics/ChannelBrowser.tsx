@@ -1,8 +1,10 @@
-import type { KeyboardEvent } from 'react'
-import { metricUnits, type MetricId } from '../../domain/telemetry'
-import type { ChannelHistory, DiagnosticSnapshot } from '../../store/useSimulation'
-import { measurementText, metricLabels, qualityLabels, sourceLabel, sourcesById, timeText, type Channel } from './presentation'
-import { TelemetryTrace } from './TelemetryTrace'
+import { useId, useState, type KeyboardEvent } from 'react'
+import type { MetricId } from '../../domain/telemetry'
+import type { DiagnosticSnapshot } from '../../store/useSimulation'
+import { LastGood, type GetHistory } from './ChannelDetail'
+import { MeasurementInfoButton } from './MeasurementInfoButton'
+import { MeasurementPopover } from './MeasurementPopover'
+import { measurementText, metricLabels, qualityLabels, sourceLabel } from './presentation'
 
 const filters = [
   { id: 'all', label: 'Wszystkie kanały' },
@@ -12,7 +14,6 @@ const filters = [
 ] as const
 
 export type ChannelFilter = (typeof filters)[number]['id']
-export type GetHistory = (sourceId: string, metricId: MetricId) => ChannelHistory
 
 function category(metric: MetricId): Exclude<ChannelFilter, 'all'> {
   if (metric.startsWith('vibration') || metric.startsWith('acceleration')
@@ -21,50 +22,22 @@ function category(metric: MetricId): Exclude<ChannelFilter, 'all'> {
   return 'process'
 }
 
-export function LastGood({ channel, showMetric = false }: { channel: Channel; showMetric?: boolean }) {
-  if (!channel.lastGood) return null
-  const { sample } = channel.lastGood
-  const timestamp = sample.sourceTimestamp ?? sample.receivedTimestamp
-  return (
-    <span className="last-good">
-      Ostatni poprawny odczyt · {showMetric && `${metricLabels[channel.metricId]} · `}{measurementText(sample)} · <time dateTime={timestamp}>{timeText(timestamp)}</time>
-    </span>
-  )
-}
-
-function ChannelDetail({ channel, getHistory, now }: { channel: Channel; getHistory: GetHistory; now: number }) {
-  const sample = channel.current?.sample
-  const source = sourcesById.get(channel.sourceId)
-  return (
-    <article className="channel-detail" aria-label="Szczegóły kanału">
-      <h4>{metricLabels[channel.metricId]}</h4>
-      <p><strong>{sample ? measurementText(sample) : 'Brak bieżącego pomiaru'}</strong> · {qualityLabels[channel.quality]}</p>
-      {!sample && <LastGood channel={channel} />}
-      <dl className="channel-metadata">
-        <div><dt>Źródło</dt><dd>{sourceLabel(channel.sourceId)} · {source?.modelId} · {channel.sourceId}</dd></div>
-        <div><dt>Typ i komponent</dt><dd>{channel.sourceType} · {channel.componentId}</dd></div>
-        <div><dt>Identyfikator i jednostka</dt><dd>{channel.metricId} · {metricUnits[channel.metricId] ?? '—'}</dd></div>
-        <div><dt>Pochodzenie</dt><dd>{sample ? (sample.simulated ? 'Pomiar syntetyczny' : 'Pomiar rzeczywisty') : '—'}</dd></div>
-        <div><dt>Czas źródła</dt><dd>{sample?.sourceTimestamp ? <time dateTime={sample.sourceTimestamp}>{timeText(sample.sourceTimestamp)}</time> : '—'}</dd></div>
-        <div><dt>Czas odbioru</dt><dd>{sample ? <time dateTime={sample.receivedTimestamp}>{timeText(sample.receivedTimestamp)}</time> : '—'}</dd></div>
-      </dl>
-      <TelemetryTrace histories={[getHistory(channel.sourceId, channel.metricId)]} now={now} unit={metricUnits[channel.metricId]} />
-    </article>
-  )
-}
-
 interface ChannelBrowserProps {
   result: DiagnosticSnapshot
   filter: ChannelFilter
-  channelKey: string | null
   onFilter: (filter: ChannelFilter) => void
-  onChannel: (key: string) => void
   getHistory: GetHistory
 }
 
-export function ChannelBrowser({ result, filter, channelKey, onFilter, onChannel, getHistory }: ChannelBrowserProps) {
+export function ChannelBrowser({ result, filter, onFilter, getHistory }: ChannelBrowserProps) {
+  const [opened, setOpened] = useState<{ key: string; anchor: HTMLButtonElement } | null>(null)
+  const popoverId = useId()
   const channels = result.data.channels.filter(({ metricId }) => filter === 'all' || category(metricId) === filter)
-  const selected = channels.find(({ key }) => key === channelKey)
+
+  function changeFilter(next: ChannelFilter) {
+    setOpened(null)
+    onFilter(next)
+  }
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let target: number
@@ -78,36 +51,48 @@ export function ChannelBrowser({ result, filter, channelKey, onFilter, onChannel
     event.preventDefault()
     const next = filters[target]
     if (next) {
-      onFilter(next.id)
+      changeFilter(next.id)
       document.getElementById(`channel-tab-${next.id}`)?.focus()
     }
   }
 
   return (
-    <section className="panel" aria-labelledby="channels-title">
-      <h3 id="channels-title" tabIndex={-1}>Kanały pomiarowe</h3>
+    <section className="technician-section" aria-labelledby="channels-title">
+      <h3 id="channels-title">Kanały pomiarowe</h3>
       <div className="channel-tabs" role="tablist" aria-label="Grupy kanałów">
         {filters.map(({ id, label }, index) => (
           <button type="button" role="tab" id={`channel-tab-${id}`} aria-controls="channel-panel"
             key={id} aria-selected={filter === id} tabIndex={filter === id ? 0 : -1}
-            onClick={() => onFilter(id)} onKeyDown={(event) => moveTab(event, index)}>{label}</button>
+            onClick={() => changeFilter(id)} onKeyDown={(event) => moveTab(event, index)}>{label}</button>
         ))}
       </div>
       <div id="channel-panel" role="tabpanel" aria-labelledby={`channel-tab-${filter}`}>
-        {selected && <ChannelDetail channel={selected} now={result.assessedAt} getHistory={getHistory} />}
         <ul className="channel-list">
-          {channels.map((channel) => (
-            <li key={channel.key}>
-              <button type="button" className="channel-row" aria-pressed={channel.key === channelKey} onClick={() => onChannel(channel.key)}>
-                <span><strong>{metricLabels[channel.metricId]}</strong><small>{sourceLabel(channel.sourceId)}</small></span>
-                <span className="channel-value">
+          {channels.map((channel) => {
+            const label = metricLabels[channel.metricId]
+            const source = sourceLabel(channel.sourceId)
+            const selection = opened?.key === channel.key ? opened : null
+            return (
+              <li key={channel.key} className="channel-card">
+                <header className="measurement-heading">
+                  <div><h4>{label}</h4><small>{source}</small></div>
+                  <MeasurementInfoButton label={`${label} · ${source}`} expanded={selection !== null} popoverId={popoverId}
+                    onClick={(event) => {
+                      if (selection) document.getElementById(popoverId)?.hidePopover()
+                      else setOpened({ key: channel.key, anchor: event.currentTarget })
+                    }} />
+                </header>
+                <div className="channel-value" data-quality={channel.quality}>
                   <strong>{channel.current ? measurementText(channel.current.sample) : 'Brak bieżącego pomiaru'}</strong>
                   {channel.quality !== 'GOOD' && <small>{qualityLabels[channel.quality]}</small>}
-                </span>
-              </button>
-              {!channel.current && <LastGood channel={channel} />}
-            </li>
-          ))}
+                </div>
+                {!channel.current && <LastGood channel={channel} />}
+                {selection && <MeasurementPopover id={popoverId} label={label} anchor={selection.anchor}
+                  channel={channel} now={result.assessedAt} getHistory={getHistory}
+                  onDismiss={() => setOpened((current) => current === selection ? null : current)} />}
+              </li>
+            )
+          })}
         </ul>
       </div>
     </section>

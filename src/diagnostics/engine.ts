@@ -163,18 +163,6 @@ function forMachine(machineId: MachineId, ratedCurrent: number | null) {
   return {
     accept: channels.accept,
     evaluate,
-    acknowledge(id: string): boolean {
-      for (const { tiers } of bands) {
-        for (const level of levels) {
-          const current = tiers[level].active
-          if (current?.id === id) {
-            tiers[level].active = { ...current, acknowledged: true }
-            return true
-          }
-        }
-      }
-      return false
-    },
   }
 }
 
@@ -211,9 +199,6 @@ export function createDiagnosticEngine({ ratedCurrentA = {} }: DiagnosticOptions
         snapshot = collect(at)
       }
       return snapshot && previousTime === now ? snapshot : collect(now)
-    },
-    acknowledge(machineId: MachineId, alarmId: string): boolean {
-      return machines[machineId].acknowledge(alarmId)
     },
   }
 }

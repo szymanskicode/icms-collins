@@ -8,7 +8,6 @@ export interface ActiveAlarm {
   readonly level: Level
   readonly activatedAt: number
   readonly verified: boolean
-  readonly acknowledged: boolean
   readonly evidence: readonly Reading[]
 }
 
@@ -52,7 +51,7 @@ export function updateTier(tier: Tier, band: Band, level: Level, limits: Limits,
     if (tier.streak && tier.streak.last - tier.streak.began >= limits.dwellMs) {
       tier.active = {
         id: `${bandId(band)}:${level}`, signal: band.signal, direction: band.direction, level,
-        activatedAt: now, verified: true, acknowledged: false, evidence,
+        activatedAt: now, verified: true, evidence,
       }
       tier.anchors.add(primary)
       tier.streak = null
