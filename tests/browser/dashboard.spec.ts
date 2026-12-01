@@ -130,6 +130,15 @@ test('M02 measures a fault, pauses and resumes with independent machines, then r
   await expect(machineStatus).toHaveCSS('color', alarmBand)
 
   const message = page.getByRole('article', { name: 'Komunikat: Drgania silnika' })
+  for (const property of ['color', 'background-color', 'border-color']) {
+    const sharedStyle = await machineStatus.evaluate((badge, name) => getComputedStyle(badge).getPropertyValue(name), property)
+    await expect(status).toHaveCSS(property, sharedStyle)
+    await expect(message.locator('.status-tag')).toHaveCSS(property, sharedStyle)
+  }
+  const badgeSize = await machineStatus.evaluate((badge) => getComputedStyle(badge).fontSize)
+  await expect(message.locator('.status-tag')).toHaveCSS('font-size', badgeSize)
+  const diagnosticSize = await status.evaluate((badge) => getComputedStyle(badge).fontSize)
+  expect(parseFloat(diagnosticSize)).toBeGreaterThan(parseFloat(badgeSize))
   const messages = page.getByRole('region', { name: /^Komunikaty \(\d+\)$/ })
   const messageCount = await messages.locator('.diagnostic-message').count()
   await expect(messages.getByRole('heading', { name: `Komunikaty (${messageCount})`, exact: true })).toBeVisible()
