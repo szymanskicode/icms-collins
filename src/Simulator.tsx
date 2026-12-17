@@ -3,6 +3,7 @@ import { Header } from './components/layout/Header'
 import { MachineOverview } from './components/machines/MachineOverview'
 import { Workbench } from './components/machines/Workbench'
 import { TechnicianDashboard } from './components/diagnostics/TechnicianDashboard'
+import { PriorityMeasurements } from './components/diagnostics/PriorityMeasurements'
 import { DeviceInformation } from './components/info/DeviceInformation'
 import { NetworkPanel } from './components/network/NetworkPanel'
 import { dashboardReducer, initialDashboard, machines } from './store/dashboard'
@@ -34,12 +35,15 @@ export function Simulator() {
       />
       <div className="dashboard" data-information="true">
         <DeviceInformation enabled>
-          <Workbench
-            machine={machine}
-            controls={simulation.controls} onFaultChange={simulation.setFault}
-            onResetMachine={simulation.resetMachine} elapsedSeconds={simulation.elapsedSeconds}
-            result={result} running={simulation.running}
-          />
+          <div className="machine-workbench">
+            <Workbench
+              machine={machine}
+              controls={simulation.controls} onFaultChange={simulation.setFault}
+              onResetMachine={simulation.resetMachine} elapsedSeconds={simulation.elapsedSeconds}
+              result={result} running={simulation.running}
+            />
+            <PriorityMeasurements key={machine.id} result={result} getHistory={simulation.getHistory} />
+          </div>
           <TechnicianDashboard result={result} getHistory={simulation.getHistory}
             alarmHistory={simulation.alarmHistory}
             machinePicker={<MachineOverview selected={machine.id} results={simulation.results}

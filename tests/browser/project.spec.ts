@@ -94,6 +94,7 @@ test('mobile document previews fit the screen and switching views preserves the 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 
   await navigation.getByRole('link', { name: 'Symulator' }).click()
+  await page.locator('.fault-disclosure > summary').click()
   const wear = page.getByRole('slider', { name: 'Zużycie łożyska silnika' })
   await wear.focus()
   await page.keyboard.press('End')
@@ -101,6 +102,7 @@ test('mobile document previews fit the screen and switching views preserves the 
   await navigation.getByRole('link', { name: 'Dokumentacja' }).click()
   await expect(wear).toHaveCount(0)
   await navigation.getByRole('link', { name: 'Symulator' }).click()
+  await page.locator('.fault-disclosure > summary').click()
   await expect(wear).toHaveValue('100')
   await expect(page.getByRole('button', { name: 'Wznów symulację' })).toBeVisible()
 })

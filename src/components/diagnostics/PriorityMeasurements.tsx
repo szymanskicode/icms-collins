@@ -15,9 +15,9 @@ export function PriorityMeasurements({ result, getHistory }: {
   const [opened, setOpened] = useState<{ label: string; anchor: HTMLButtonElement } | null>(null)
   const popoverId = useId()
   return (
-    <section className="technician-section" aria-labelledby="priority-title">
+    <section className="panel priority-panel" aria-labelledby="priority-title">
       <div className="panel-header">
-        <h3 id="priority-title">Pomiary priorytetowe</h3>
+        <h2 id="priority-title">Pomiary priorytetowe</h2>
         <span className="muted">Dane syntetyczne</span>
       </div>
       <ul className="priority-grid">

@@ -1,10 +1,10 @@
-import type { CSSProperties } from 'react'
 import { schematics } from '../../assets/schematics'
 import { telemetrySources, type IoLinkPort } from '../../domain/deviceInstances'
 import type { Machine } from '../../store/dashboard'
 import type { DiagnosticSnapshot, FaultChange, SimulationControl } from '../../store/useSimulation'
 import { DeviceHotspot } from '../info/DeviceInformation'
 import { CellWiring } from './CellWiring'
+import { FaultControls } from './FaultControls'
 import { measuredRotationText, SchematicMotion } from './SchematicMotion'
 
 type WorkbenchProps = {
@@ -33,62 +33,36 @@ export function Workbench({
   const rpm = typeof speed === 'number' ? speed : null
 
   return (
-    <div className="machine-workbench">
-      <section className="panel" aria-labelledby="schematic-title">
-        <div className="panel-header">
-          <h2 id="schematic-title">Wizualizacja układu</h2>
-          <span className="machine-label">{machine.id}</span>
-        </div>
-        <p className="device-hint">Wskaż urządzenie lub ustaw na nim fokus. Kliknij, aby przypiąć kartę.</p>
-        <figure>
-          <div className="schematic">
-            <div className="schematic-frame">
-              <DeviceHotspot identity={{ instanceId: `${machine.id}:machine` }} label={machine.name} className="schematic-machine">
-                <img src={schematics[machine.id]} alt="" />
-              </DeviceHotspot>
-              <SchematicMotion id={machine.id} rpm={rpm} running={running} />
-              {sources.map(({ port, sourceId, modelId, placement }) => {
-                if (!port) return null
-                const position = markers[machine.id][port.number]
-                if (!position) return null
-                const [left, top] = position
-                return <DeviceHotspot identity={{ instanceId: sourceId }} label={`P${port.number} ${modelId} · ${placement}`}
-                  key={sourceId} className="schematic-point" decorative style={{ left: `${left}%`, top: `${top}%` }}>P{port.number}</DeviceHotspot>
-              })}
-            </div>
+    <section className="panel" aria-labelledby="schematic-title">
+      <div className="panel-header">
+        <h2 id="schematic-title">Wizualizacja układu</h2>
+        <span className="machine-label">{machine.id}</span>
+      </div>
+      <p className="device-hint">Wskaż urządzenie lub ustaw na nim fokus. Kliknij, aby przypiąć kartę.</p>
+      <figure>
+        <div className="schematic">
+          <FaultControls key={machine.id} controls={controls} onFaultChange={onFaultChange} onResetMachine={onResetMachine} />
+          <div className="schematic-frame">
+            <DeviceHotspot identity={{ instanceId: `${machine.id}:machine` }} label={machine.name} className="schematic-machine">
+              <img src={schematics[machine.id]} alt="" />
+            </DeviceHotspot>
+            <SchematicMotion id={machine.id} rpm={rpm} running={running} />
+            {sources.map(({ port, sourceId, modelId, placement }) => {
+              if (!port) return null
+              const position = markers[machine.id][port.number]
+              if (!position) return null
+              const [left, top] = position
+              return <DeviceHotspot identity={{ instanceId: sourceId }} label={`P${port.number} ${modelId} · ${placement}`}
+                key={sourceId} className="schematic-point" decorative style={{ left: `${left}%`, top: `${top}%` }}>P{port.number}</DeviceHotspot>
+            })}
           </div>
-          <figcaption className="schematic-caption" data-info-context>
-            <span>{machine.name} · schemat poglądowy</span><span>{measuredRotationText(rpm)}</span>
-          </figcaption>
-        </figure>
-        <CellWiring machineId={machine.id} />
-      </section>
-      <section className="panel" aria-labelledby="faults-title">
-        <div className="panel-header">
-          <h2 id="faults-title">Symulacja usterek</h2>
-          <button type="button" onClick={onResetMachine}>Resetuj usterki maszyny</button>
         </div>
-        <p className="muted" id="simulation-clock">Czas symulacji {elapsedSeconds} s · Pomiary syntetyczne</p>
-        <div className="fault-controls">
-          {controls.map((control) => control.kind === 'severity' ? (
-            <label className="fault-range" key={control.id} data-active={control.value > 0}>
-              <span>{control.label}</span>
-              <input
-                type="range" min="0" max="100" step="1" value={control.value}
-                style={{ '--fault-progress': control.value / 100 } as CSSProperties}
-                aria-valuetext={`${control.value}%`}
-                onChange={(event) => onFaultChange(control.id, event.currentTarget.valueAsNumber)}
-              />
-              <span className="fault-percentage" aria-hidden="true">{control.value}%</span>
-            </label>
-          ) : (
-            <label className="fault-checkbox" key={control.id}>
-              <input type="checkbox" checked={control.value} onChange={(event) => onFaultChange(control.id, event.currentTarget.checked)} />
-              {control.label}
-            </label>
-          ))}
-        </div>
-      </section>
-    </div>
+        <figcaption className="schematic-caption" data-info-context>
+          <span>{machine.name} · schemat poglądowy</span><span>{measuredRotationText(rpm)}</span>
+        </figcaption>
+      </figure>
+      <p className="muted simulation-clock" id="simulation-clock">Czas symulacji {elapsedSeconds} s · Pomiary syntetyczne</p>
+      <CellWiring machineId={machine.id} />
+    </section>
   )
 }

@@ -24,6 +24,11 @@ function priority(page: Page, label: string) {
   return page.locator('.priority-tile').filter({ has: page.getByRole('button', { name: `Szczegóły: ${label}`, exact: true }) })
 }
 
+async function openFaults(page: Page) {
+  const disclosure = page.locator('.fault-disclosure')
+  if (await disclosure.getAttribute('open') === null) await disclosure.locator('summary').click()
+}
+
 test('all three machines reach baseline, keep collecting in the background and expose their catalog channels', async ({ page }) => {
   const errors = await openDashboard(page)
   await page.clock.runFor(clockStep)
@@ -101,17 +106,20 @@ test('M02 measures a fault, pauses and resumes with independent machines, then r
   expect(baseline).toBeLessThan(2)
 
   await machine(page, 'M01').click()
+  await openFaults(page)
   const coolant = page.getByRole('slider', { name: 'Ograniczenie przepływu chłodziwa' })
   await coolant.focus()
   await page.keyboard.press('ArrowRight')
   await expect(coolant).toHaveValue('1')
   await machine(page, 'M03').click()
+  await openFaults(page)
   const leak = page.getByRole('slider', { name: 'Nieszczelność pneumatyczna' })
   await leak.focus()
   await page.keyboard.press('ArrowRight')
   await expect(leak).toHaveValue('1')
 
   await machine(page, 'M02').click()
+  await openFaults(page)
   const wear = page.getByRole('slider', { name: 'Zużycie łożyska silnika' })
   await wear.focus()
   await page.keyboard.press('End')
@@ -129,12 +137,15 @@ test('M02 measures a fault, pauses and resumes with independent machines, then r
   await expect(status).toHaveText('Norma')
   await page.getByRole('button', { name: 'Wznów symulację' }).click()
   await machine(page, 'M01').click()
+  await openFaults(page)
   await expect(coolant).toHaveValue('1')
   await page.clock.runFor(3 * clockStep)
   await expect(machine(page, 'M02').getByText('Alarm')).toBeVisible()
   await machine(page, 'M03').click()
+  await openFaults(page)
   await expect(leak).toHaveValue('1')
   await machine(page, 'M02').click()
+  await openFaults(page)
   await expect(wear).toHaveValue('100')
   await expect(status).toHaveText('Alarm')
   const alarmBand = await vibration.locator('.gauge-segment[data-band="ALARM"]').first()
@@ -162,6 +173,7 @@ test('M02 measures a fault, pauses and resumes with independent machines, then r
   await message.scrollIntoViewIfNeeded()
   await page.screenshot({ path: testInfo.outputPath('alarm-with-evidence.png') })
 
+  await openFaults(page)
   await page.getByRole('button', { name: 'Resetuj usterki maszyny' }).click()
   await expect(wear).toHaveValue('0')
   await page.clock.runFor(clockStep)
@@ -176,8 +188,10 @@ test('M02 measures a fault, pauses and resumes with independent machines, then r
   await vibration.getByRole('button').click()
   await expect(page.getByRole('article', { name: 'Szczegóły kanału' }).getByText(/Ostatnie 60 s/)).toBeVisible()
   await machine(page, 'M01').click()
+  await openFaults(page)
   await expect(coolant).toHaveValue('1')
   await machine(page, 'M03').click()
+  await openFaults(page)
   await expect(leak).toHaveValue('1')
   expect(errors).toEqual([])
 })
@@ -185,6 +199,7 @@ test('M02 measures a fault, pauses and resumes with independent machines, then r
 test('invalid surface temperature shows a timestamped historical reading without substituting a current value', async ({ page }) => {
   const errors = await openDashboard(page)
   await page.clock.runFor(clockStep)
+  await openFaults(page)
   for (const label of ['Zużycie łożyska silnika', 'Niewspółosiowość', 'Przeciążenie']) {
     await page.getByRole('slider', { name: label }).focus()
     await page.keyboard.press('End')
@@ -217,6 +232,7 @@ test('invalid surface temperature shows a timestamped historical reading without
   await page.keyboard.press('Escape')
   await expect(popup).toHaveCount(0)
   await expect(temperatureDetails).toBeFocused()
+  await openFaults(page)
   await page.getByRole('button', { name: 'Resetuj usterki maszyny' }).click()
   const pointer = temperature.locator('.gauge-needle')
   for (let second = 0; second < 25 && await pointer.count() === 0; second++) {
@@ -247,6 +263,7 @@ test('needle and number settle on the new sample after a 350 ms transition and t
   const needle = vibration.locator('.gauge-needle')
   await expect(needle).toBeAttached()
   const initialAngle = await currentAngle(needle)
+  await openFaults(page)
   await page.getByRole('slider', { name: 'Zużycie łożyska silnika' }).focus()
   await page.keyboard.press('End')
   await vibration.scrollIntoViewIfNeeded()
@@ -288,6 +305,7 @@ test('renders both pressure limits and a neutral RPM gauge in reduced-motion mod
     ['WARNING', '5', '6'], ['ALARM', '6', '10'],
   ])
   await expect(page.locator('.schematic-rotor')).toHaveCSS('animation-name', 'none')
+  await openFaults(page)
   await page.getByRole('slider', { name: 'Zużycie łożyska silnika' }).focus()
   await page.keyboard.press('End')
   const vibration = priority(page, 'Drgania silnika')
@@ -345,6 +363,7 @@ function route(page: Page, cell: string, protocol: 'MQTT' | 'OPC UA') {
 
 test('network diagnostics opens a topology-only modal without changing machine simulation', async ({ page }) => {
   const errors = await openDashboard(page)
+  await openFaults(page)
   const wear = page.getByRole('slider', { name: 'Zużycie łożyska silnika' })
   await wear.focus()
   await page.keyboard.press('End')
@@ -398,6 +417,7 @@ test('network diagnostics opens a topology-only modal without changing machine s
   await expect(modal.locator('input')).toHaveCount(0)
   await modal.getByRole('button', { name: 'Zamknij' }).click()
   await expect(modal).toHaveCount(0)
+  await openFaults(page)
   await expect(wear).toHaveValue('100')
   await page.clock.runFor(clockStep)
   await expect(page.locator('#simulation-clock')).not.toHaveText(initialTime)
@@ -520,6 +540,22 @@ test.describe('Device cards on touch', () => {
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(360)
     await measurement.getByRole('button', { name: 'Zamknij szczegóły pomiaru' }).tap()
     await expect(measurement).toHaveCount(0)
+    await page.locator('.fault-disclosure > summary').tap()
+    const faultPanel = page.getByRole('region', { name: 'Symulacja usterek' })
+    const outlet = faultPanel.getByRole('checkbox', { name: 'Zablokowany wylot' })
+    await faultPanel.getByRole('slider', { name: 'Zużycie łożyska silnika' }).press('ArrowRight')
+    await outlet.tap()
+    await expect(outlet).toBeChecked()
+    await page.getByRole('heading', { name: 'Wizualizacja układu', exact: true }).tap()
+    await expect(faultPanel).toBeHidden()
+    const activeCount = page.locator('.fault-active-count')
+    await expect(activeCount).toBeVisible()
+    await expect(activeCount).toContainText('2')
+    await page.locator('.fault-disclosure > summary').tap()
+    await expect(activeCount).toBeHidden()
+    await faultPanel.getByRole('button', { name: 'Resetuj usterki maszyny' }).tap()
+    await page.locator('.fault-disclosure > summary').tap()
+    await expect(activeCount).toHaveCount(0)
     expect(errors).toEqual([])
   })
 })
@@ -530,11 +566,13 @@ for (const width of [1920, 1440, 1280, 360]) {
     const errors = await openDashboard(page)
     await page.clock.runFor(2 * clockStep)
     const technician = page.getByRole('region', { name: 'Pulpit technika' })
-    for (const name of ['Wybór maszyny', 'Stan wybranej maszyny', 'Pomiary priorytetowe', 'Trendy diagnostyczne']) {
+    for (const name of ['Wybór maszyny', 'Stan wybranej maszyny', 'Trendy diagnostyczne']) {
       await expect(technician.getByRole('region', { name, exact: true })).toBeVisible()
     }
-    await expect(technician.locator(':scope > .technician-section')).toHaveCount(6)
-    const infoButtons = await technician.locator('.measurement-info-button').evaluateAll((buttons) =>
+    await expect(technician.locator(':scope > .technician-section')).toHaveCount(5)
+    const measurements = page.getByRole('region', { name: 'Pomiary priorytetowe', exact: true })
+    await expect(measurements).toBeVisible()
+    const infoButtons = await page.locator('.dashboard .measurement-info-button').evaluateAll((buttons) =>
       buttons.map((button) => {
         const { width, height } = button.getBoundingClientRect()
         return { width, height }
@@ -554,7 +592,7 @@ for (const width of [1920, 1440, 1280, 360]) {
     const layout = await page.locator('.dashboard').evaluate((element) => {
       const workbench = element.querySelector('.machine-workbench')
       const left = workbench?.querySelector('[aria-labelledby="schematic-title"]')?.getBoundingClientRect()
-      const right = workbench?.querySelector('[aria-labelledby="faults-title"]')?.getBoundingClientRect()
+      const right = workbench?.querySelector('[aria-labelledby="priority-title"]')?.getBoundingClientRect()
       const technician = element.querySelector('.technician')?.getBoundingClientRect()
       if (!left || !right || !technician) throw new Error('Missing simulator panels')
       return {
@@ -595,6 +633,20 @@ for (const width of [1920, 1440, 1280, 360]) {
       await page.keyboard.press('Space')
       await expect(page.getByRole('button', { name: 'Zwiń komunikaty' })).toHaveAttribute('aria-expanded', 'true')
     }
+    const faultTrigger = page.locator('.fault-disclosure > summary')
+    const faultPanel = page.getByRole('region', { name: 'Symulacja usterek' })
+    const schematic = page.locator('.schematic')
+    const drawingTop = (await schematic.locator('.schematic-frame').boundingBox())!.y
+    expect(drawingTop - (await schematic.boundingBox())!.y).toBeLessThan(3)
+    await expect(faultPanel).toBeHidden()
+    const workbenchHeight = (await page.locator('.machine-workbench').boundingBox())!.height
+    await faultTrigger.press('Enter')
+    await expect(faultPanel).toBeVisible()
+    expect((await page.locator('.machine-workbench').boundingBox())!.height).toBeCloseTo(workbenchHeight)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    await faultPanel.getByRole('slider', { name: 'Zużycie łożyska silnika' }).press('Escape')
+    await expect(faultPanel).toBeHidden()
+    await expect(faultTrigger).toBeFocused()
     await page.evaluate(() => window.scrollTo(0, 0))
     await expect(page.getByRole('heading', { name: 'Monitoring maszyn' })).toBeInViewport()
     await page.screenshot({ path: testInfo.outputPath(`dashboard-${width}.png`) })

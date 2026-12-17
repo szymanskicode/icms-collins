@@ -4,7 +4,6 @@ import type { DiagnosticSnapshot } from '../../store/useSimulation'
 import { ChannelBrowser, type ChannelFilter } from './ChannelBrowser'
 import type { GetHistory } from './ChannelDetail'
 import { DiagnosticMessages } from './DiagnosticMessages'
-import { PriorityMeasurements } from './PriorityMeasurements'
 import { numberText, operatingLabels, severityLabels, signalLabel, timeText } from './presentation'
 
 interface TechnicianProps {
@@ -47,7 +46,6 @@ export function TechnicianDashboard({ machinePicker, result, alarmHistory, getHi
           </div>
         </dl>
       </section>
-      <PriorityMeasurements key={machineId} result={result} getHistory={getHistory} />
       <DiagnosticMessages result={result} history={alarmHistory} />
       <section className="technician-section" aria-labelledby="trends-title">
         <h3 id="trends-title">Trendy diagnostyczne</h3>
